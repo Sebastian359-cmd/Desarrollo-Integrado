@@ -1,0 +1,99 @@
+<div class="contenedor-registro">
+
+  <div class="panel-izquierdo">
+    <div class="marca">
+      <img src="Styket_Logo.PNG" alt="Styket Logo">
+      <p>TU ENTRADA AL ESPECTÁCULO</p>
+    </div>
+    <div class="texto-principal">
+      <h1>VIVE CADA <span>MOMENTO</span> AL MÁXIMO.</h1>
+      <p>Conciertos, teatro, deportes y festivales. Encuentra, selecciona y compra tu entrada en segundos.</p>
+    </div>
+    <div class="etiquetas">
+      <span>🎵 Conciertos</span>
+      <span>🎭 Teatro</span>
+      <span>🎪 Circo</span>
+      <span>⚽ Deportes</span>
+      <span>🎆 Festivales</span>
+    </div>
+    <p class="frase">"La experiencia comienza antes de llegar al venue."</p>
+  </div>
+
+  <div class="panel-derecho">
+    <div class="pestanas">
+      <button class="pestana" [class.activa]="hoveredPestana === 'login'"
+        [class.oscura]="hoveredPestana === 'register' || hoveredPestana === ''" (mouseenter)="hoveredPestana = 'login'"
+        (mouseleave)="hoveredPestana = ''" (click)="irALogin()">
+        Iniciar sesión
+      </button>
+      <button class="pestana" [class.activa]="pestanaActiva === 'register' && hoveredPestana !== 'login'"
+        [class.oscura]="hoveredPestana === 'login'" (mouseenter)="hoveredPestana = 'register'"
+        (mouseleave)="hoveredPestana = ''">
+        Crear cuenta
+      </button>
+    </div>
+
+    <h2>Únete a STYKET</h2>
+    <p class="subtitulo">Crea tu cuenta y empieza a disfrutar.</p>
+
+    <div class="fila-doble">
+      <div class="grupo-campo">
+        <label>Nombre</label>
+        <input type="text" placeholder="Ana" [(ngModel)]="nombre">
+        @if (errorNombre) {
+        <span class="error">{{ errorNombre }}</span>
+        }
+      </div>
+      <div class="grupo-campo">
+        <label>Apellido</label>
+        <input type="text" placeholder="García" [(ngModel)]="apellido">
+        @if (errorApellido) {
+        <span class="error">{{ errorApellido }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="grupo-campo">
+      <label>Correo electrónico</label>
+      <input type="email" placeholder="tu@email.com" [(ngModel)]="correo">
+      @if (errorCorreo) {
+      <span class="error">{{ errorCorreo }}</span>
+      }
+    </div>
+
+    <div class="grupo-campo">
+      <label>Teléfono</label>
+      <input type="tel" placeholder="+51 999 999 999" [(ngModel)]="telefono">
+      @if (errorTelefono) {
+      <span class="error">{{ errorTelefono }}</span>
+      }
+    </div>
+
+    <div class="grupo-campo">
+      <label>Contraseña</label>
+      <input type="password" placeholder="Mín. 8 caracteres" [(ngModel)]="contrasena">
+      @if (errorContrasena) {
+      <span class="error">{{ errorContrasena }}</span>
+      }
+    </div>
+
+    <div class="grupo-campo">
+      <label>Confirmar contraseña</label>
+      <input type="password" placeholder="Repite tu contraseña" [(ngModel)]="confirmarContrasena">
+      @if (errorConfirmar) {
+      <span class="error">{{ errorConfirmar }}</span>
+      }
+    </div>
+
+    <button class="btn-registrar" (click)="registrar()">Crear cuenta</button>
+
+    @if (errorGeneral) {
+    <span class="error error-general">{{ errorGeneral }}</span>
+    }
+
+    <p class="terminos">
+      Al continuar aceptas nuestros <a href="#">Términos de uso</a> y <a href="#">Política de privacidad</a>
+    </p>
+  </div>
+
+</div>

@@ -1,0 +1,66 @@
+<div class="contenedor-login">
+
+    <div class="panel-izquierdo">
+        <div class="marca">
+            <img src="Styket_Logo.PNG" alt="Styket Logo">
+            <p>TU ENTRADA AL ESPECTÁCULO</p>
+        </div>
+        <div class="texto-principal">
+            <h1>VIVE CADA <span>MOMENTO</span> AL MÁXIMO.</h1>
+            <p>Conciertos, teatro, deportes y festivales. Encuentra, selecciona y compra tu entrada en segundos.</p>
+        </div>
+        <div class="etiquetas">
+            <span>🎵 Conciertos</span>
+            <span>🎭 Teatro</span>
+            <span>🎪 Circo</span>
+            <span>⚽ Deportes</span>
+            <span>🎆 Festivales</span>
+        </div>
+        <p class="frase">"La experiencia comienza antes de llegar al venue."</p>
+    </div>
+
+    <div class="panel-derecho">
+        <div class="pestanas">
+            <button class="pestana" [class.activa]="pestanaActiva === 'login' && hoveredPestana !== 'register'"
+                [class.oscura]="hoveredPestana === 'register'" (mouseenter)="hoveredPestana = 'login'"
+                (mouseleave)="hoveredPestana = ''" (click)="pestanaActiva = 'login'">
+                Iniciar sesión
+            </button>
+            <button class="pestana" [class.activa]="pestanaActiva === 'register' || hoveredPestana === 'register'"
+                [class.oscura]="hoveredPestana === 'login' && pestanaActiva === 'login'"
+                (mouseenter)="hoveredPestana = 'register'" (mouseleave)="hoveredPestana = ''"
+                (click)="pestanaActiva = 'register'" routerLink="/register">
+                Crear cuenta
+            </button>
+        </div>
+
+        <h2>Bienvenido de nuevo</h2>
+        <p class="subtitulo">Ingresa tus credenciales para continuar.</p>
+
+        <div class="grupo-campo">
+            <label>Correo electrónico</label>
+            <input type="email" placeholder="tu@email.com" [(ngModel)]="correo">
+            @if (errorCorreo) {
+            <span class="error">{{ errorCorreo }}</span>
+            }
+        </div>
+
+        <div class="grupo-campo">
+            <label>Contraseña</label>
+            <input type="password" placeholder="••••••••" [(ngModel)]="contrasena">
+            @if (errorContrasena) {
+            <span class="error">{{ errorContrasena }}</span>
+            }
+        </div>
+
+        <button class="btn-ingresar" (click)="ingresar()">Iniciar sesión</button>
+        @if (errorGeneral) {
+        <span class="error error-general">{{ errorGeneral }}</span>
+        }
+
+        <p class="terminos">
+            Al continuar aceptas nuestros <a href="#">Términos de uso</a> y <a href="#">Política de privacidad</a>
+        </p>
+    </div>
+
+</div>

@@ -1,0 +1,5 @@
+com\example\Styket\service\eventoServiceTest.class
+com\example\Styket\controller\usuarioControllerTest.class
+com\example\Styket\StyketApplicationTests.class
+com\example\Styket\controller\eventoControllerTest.class
+com\example\Styket\service\usuarioServiceTest.class
