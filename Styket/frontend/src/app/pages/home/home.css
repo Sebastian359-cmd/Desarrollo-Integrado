@@ -37,7 +37,6 @@
   position: sticky;
   top: 0;
   background: rgba(10, 10, 15, 0.85);
-  backdrop-filter: blur(10px);
   z-index: 20;
 }
 

@@ -81,12 +81,7 @@
       }
     </div>
 
-    <div class="puntos-carrusel">
-      @for (indice of indicesSlides; track indice) {
-      <button class="punto" [class.activo]="indice === indiceSlide" (click)="irASlide(indice)"
-        [attr.aria-label]="'Ir al grupo de eventos ' + (indice + 1)"></button>
-      }
-    </div>
+
   </section>
 
   <section class="seccion-categorias" id="categorias">

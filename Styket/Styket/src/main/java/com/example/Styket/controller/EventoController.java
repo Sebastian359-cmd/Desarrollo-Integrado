@@ -1,17 +1,25 @@
 package com.example.Styket.controller;
 
-import com.example.Styket.entity.Evento;
-import com.example.Styket.service.EventoService;
+import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import com.example.Styket.entity.Evento;
+import com.example.Styket.service.EventoService;
 
 @RestController
 @RequestMapping("/api/eventos")
 @CrossOrigin(origins = "http://localhost:4200")
-public class EventoController {
+    public class EventoController {
 
     private final EventoService eventoService;
 
@@ -20,16 +28,12 @@ public class EventoController {
         this.eventoService = eventoService;
     }
 
-
-    // GET - Todos los eventos
     @GetMapping
     public List<Evento> listarEventos() {
 
         return eventoService.listarEventos();
     }
 
-
-    // GET - Evento por ID
     @GetMapping("/{id}")
     public ResponseEntity<Evento> obtenerEvento(@PathVariable Long id) {
 
@@ -38,8 +42,6 @@ public class EventoController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-
-    // POST - Crear evento
     @PostMapping
     public ResponseEntity<Evento> crearEvento(
             @RequestBody Evento evento) {
@@ -49,8 +51,6 @@ public class EventoController {
         return ResponseEntity.ok(nuevoEvento);
     }
 
-
-    // PUT - Actualizar evento
     @PutMapping("/{id}")
     public ResponseEntity<Evento> actualizarEvento(
             @PathVariable Long id,
@@ -66,8 +66,6 @@ public class EventoController {
         return ResponseEntity.ok(eventoActualizado);
     }
 
-
-    // DELETE - Eliminar evento
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarEvento(
             @PathVariable Long id) {
