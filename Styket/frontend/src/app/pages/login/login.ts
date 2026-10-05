@@ -18,13 +18,17 @@ export class Login {
   hoveredPestana: string = '';
 
   usuarioPrueba = {
+    nombre: 'Mangel',
     correo: 'mangel@gmail.com',
-    contrasena: '12345'
+    contrasena: '12345',
+    rol: 'cliente'
   };
 
   usuarioAdmin = {
+    nombre: 'Admin',
     correo: 'admin@Styket.com',
-    contrasena: 'admin123'
+    contrasena: 'admin123',
+    rol: 'admin'
   };
 
   constructor(private router: Router) {}
@@ -50,9 +54,11 @@ export class Login {
 
     if (this.correo === this.usuarioPrueba.correo &&
         this.contrasena === this.usuarioPrueba.contrasena) {
+      localStorage.setItem('usuario', JSON.stringify(this.usuarioPrueba));
       this.router.navigate(['/home']);
     } else if (this.correo === this.usuarioAdmin.correo &&
                this.contrasena === this.usuarioAdmin.contrasena) {
+      localStorage.setItem('usuario', JSON.stringify(this.usuarioAdmin));
       this.router.navigate(['/admin']);
     } else {
       this.errorGeneral = 'Correo o contraseña incorrectos';

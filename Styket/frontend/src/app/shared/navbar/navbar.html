@@ -1,0 +1,36 @@
+<header class="barra-navegacion">
+  <a class="logo" routerLink="/">STY<span class="logo-acento">KET</span></a>
+  <nav class="enlaces-nav">
+    <a class="enlace" routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">
+      Inicio
+    </a>
+
+    <a class="enlace" routerLink="/eventos" routerLinkActive="activo">
+      Eventos
+    </a>
+
+    <a class="enlace" href="#sobre-nosotros">
+      Sobre Nosotros
+    </a>
+
+    <a class="enlace" href="#contacto">
+      Contacto
+    </a>
+  </nav>
+
+  <div class="acciones-nav">
+    @if (estaLogueado) {
+    <div class="usuario-nav" (click)="mostrarDropdown = !mostrarDropdown">
+      <span>{{ usuario.nombre }} ▼</span>
+      @if (mostrarDropdown) {
+      <div class="dropdown">
+        <button (click)="cerrarSesion()">Cerrar sesión</button>
+      </div>
+      }
+    </div>
+    } @else {
+    <a class="enlace-iniciar-sesion" routerLink="/login">Iniciar sesión</a>
+    <a class="btn-registro" routerLink="/register">Registro</a>
+    }
+  </div>
+</header>

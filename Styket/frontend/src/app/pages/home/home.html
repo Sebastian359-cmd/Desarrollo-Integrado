@@ -1,20 +1,4 @@
-<div class="contenedor-home">
-
-  <header class="barra-navegacion">
-    <a class="logo" routerLink="/">STY<span class="logo-acento">KET</span></a>
-    <nav class="enlaces-nav">
-      <a class="enlace activo" routerLink="/">Inicio</a>
-      <a class="enlace" routerLink="/eventos">Eventos</a>
-      <a class="enlace" href="#sobre-nosotros">Sobre Nosotros</a>
-      <a class="enlace" href="#contacto">Contacto</a>
-    </nav>
-    <div class="acciones-nav">
-      <a class="enlace-iniciar-sesion" routerLink="/login">Iniciar sesión</a>
-      <a class="btn-registro" routerLink="/register">Registro</a>
-    </div>
-  </header>
-
-  <section class="seccion-hero">
+<section class="seccion-hero" id="inicio">
     <div class="hero-contenido">
       <div class="insignia-temporada">
         <span class="punto-insignia"></span>
@@ -33,7 +17,7 @@
       </p>
 
       <div class="botones-hero">
-        <a class="btn-primario" routerLink="/register">Ver eventos →</a>
+        <a class="btn-primario" href="#eventos">Ver eventos →</a>
         <a class="btn-secundario" href="#categorias">Explorar categorías</a>
       </div>
 
@@ -52,7 +36,7 @@
     <div class="hero-imagen" aria-hidden="true"></div>
   </section>
 
-  <section class="seccion-proximos">
+  <section class="seccion-proximos" id="eventos">
     <div class="encabezado-seccion encabezado-proximos">
       <div>
         <span class="etiqueta-seccion azul">PRÓXIMOS EVENTOS</span>
@@ -80,8 +64,6 @@
       </div>
       }
     </div>
-
-
   </section>
 
   <section class="seccion-categorias" id="categorias">
@@ -128,54 +110,3 @@
     <p>Regístrate gratis y accede a los mejores eventos antes que nadie.</p>
     <a class="btn-primario" routerLink="/register">Crear cuenta gratis →</a>
   </section>
-
-  <footer class="pie-pagina" id="contacto">
-    <div class="footer-superior">
-      <div class="footer-marca">
-        <a class="logo" routerLink="/">STY<span class="logo-acento">KET</span></a>
-        <p>La plataforma líder de venta de entradas para eventos en Perú. Rápido, seguro y al alcance de
-          todos.</p>
-        <div class="redes-sociales">
-          <a class="boton-red" href="#" aria-label="X">X</a>
-          <a class="boton-red" href="#" aria-label="Instagram">IG</a>
-          <a class="boton-red" href="#" aria-label="Facebook">FB</a>
-          <a class="boton-red" href="#" aria-label="YouTube">YT</a>
-        </div>
-      </div>
-
-      <div class="footer-columna">
-        <h4>Plataforma</h4>
-        <a routerLink="/eventos">Buscar eventos</a>
-        <a href="#">Mis entradas</a>
-        <a href="#">Cuenta</a>
-        <a href="#">Ayuda</a>
-      </div>
-
-      <div class="footer-columna">
-        <h4>Empresa</h4>
-        <a href="#sobre-nosotros">Sobre nosotros</a>
-        <a href="#">Blog</a>
-        <a href="#">Prensa</a>
-        <a href="#">Trabaja con nosotros</a>
-      </div>
-
-      <div class="footer-columna">
-        <h4>Contacto</h4>
-        <span>hola&#64;styket.pe</span>
-        <span>+51 1 234 5678</span>
-        <span>Lima, Perú</span>
-        <span>Soporte 24/7</span>
-      </div>
-    </div>
-
-    <div class="footer-inferior">
-      <p>© 2026 STYKET. Todos los derechos reservados.</p>
-      <div class="enlaces-legales">
-        <a href="#">Términos</a>
-        <a href="#">Privacidad</a>
-        <a href="#">Cookies</a>
-      </div>
-    </div>
-  </footer>
-
-</div>

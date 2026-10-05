@@ -1,0 +1,133 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,900;1,600&family=Inter:wght@400;500;600;700&display=swap');
+
+:host {
+  display: block;
+  background: #0a0a0f;
+  color: #e8e6e0;
+  font-family: 'Inter', sans-serif;
+}
+
+.pie-pagina {
+  background: #0a0a0f;
+  padding: 4rem 3.5rem 1.5rem;
+}
+
+.footer-superior {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto 3rem;
+}
+
+.logo {
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  font-size: 1.4rem;
+  color: #f3efd9;
+  text-decoration: none;
+  letter-spacing: 0.5px;
+}
+
+.logo-acento {
+  background: linear-gradient(100deg, #F030A0, #8040E0, #4060F0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.footer-marca p {
+  color: #888;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  margin: 1rem 0 1.2rem;
+  max-width: 320px;
+}
+
+.redes-sociales {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.boton-red {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ccc;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  transition: border-color 0.25s, color 0.25s;
+}
+
+.boton-red:hover {
+  border-color: #8040E0;
+  color: white;
+}
+
+.footer-columna {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.footer-columna h4 {
+  color: #F030A0;
+  font-size: 0.9rem;
+  margin: 0 0 0.4rem;
+}
+
+.footer-columna a,
+.footer-columna span {
+  color: #999;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.footer-columna a:hover {
+  color: white;
+}
+
+.footer-inferior {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #666;
+  font-size: 0.8rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.enlaces-legales {
+  display: flex;
+  gap: 1.2rem;
+}
+
+.enlaces-legales a {
+  color: #666;
+  text-decoration: none;
+}
+
+.enlaces-legales a:hover {
+  color: white;
+}
+
+@media (max-width: 1000px) {
+  .footer-superior {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .footer-superior {
+    grid-template-columns: 1fr;
+  }
+}

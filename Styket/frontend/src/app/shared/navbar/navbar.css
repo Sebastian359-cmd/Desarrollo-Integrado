@@ -1,0 +1,138 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,900;1,600&family=Inter:wght@400;500;600;700&display=swap');
+
+:host {
+  display: block;
+  background: #0a0a0f;
+  color: #e8e6e0;
+  font-family: 'Inter', sans-serif;
+}
+
+.barra-navegacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.4rem 3.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  position: sticky;
+  top: 0;
+  background: rgba(10, 10, 15, 0.85);
+  z-index: 20;
+}
+
+.logo {
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  font-size: 1.4rem;
+  color: #f3efd9;
+  text-decoration: none;
+  letter-spacing: 0.5px;
+}
+
+.logo-acento {
+  background: linear-gradient(100deg, #F030A0, #8040E0, #4060F0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.enlaces-nav {
+  display: flex;
+  gap: 2.2rem;
+}
+
+.enlace {
+  color: #b3b0ad;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: color 0.25s;
+}
+
+.enlace:hover,
+.enlace.activo {
+  color: white;
+}
+
+.acciones-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+.enlace-iniciar-sesion {
+  color: #b3b0ad;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.enlace-iniciar-sesion:hover {
+  color: white;
+}
+
+.btn-registro {
+  background: linear-gradient(100deg, #F030A0, #4060F0);
+  color: white;
+  text-decoration: none;
+  padding: 0.55rem 1.3rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: opacity 0.25s;
+}
+
+.btn-registro:hover {
+  opacity: 0.85;
+}
+
+.usuario-nav {
+  position: relative;
+  cursor: pointer;
+  color: white;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.dropdown {
+  position: absolute;
+  top: 2rem;
+  right: 0;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  padding: 0.5rem;
+  min-width: 150px;
+  z-index: 100;
+}
+
+.dropdown button {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #F030A0;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  text-align: left;
+  transition: background 0.2s;
+}
+
+.dropdown button:hover {
+  background: rgba(240, 48, 160, 0.1);
+}
+
+@media (max-width: 640px) {
+  .barra-navegacion {
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+  }
+
+  .enlaces-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 1.2rem;
+  }
+}

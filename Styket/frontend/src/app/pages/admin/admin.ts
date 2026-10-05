@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Evento } from '../../models/evento.model';
 import { EventoService } from '../../services/evento.service';
 
@@ -50,23 +51,13 @@ const FORMULARIO_VACIO: EventoFormulario = {
 })
 export class Admin implements OnInit {
   readonly tiposEvento = [
-    'Concierto',
-    'Teatro',
-    'Festival',
-    'Circo',
-    'Danza',
-    'Cine',
-    'Comedia',
-    'Feria',
-    'Exposición',
-    'Deportivo',
-    'Conferencia',
-    'Convención',
+    'Concierto', 'Teatro', 'Festival', 'Circo', 'Danza',
+    'Cine', 'Comedia', 'Feria', 'Exposición', 'Deportivo',
+    'Conferencia', 'Convención',
   ];
 
   logoUrl = '/Styket_Logo.PNG';
   mostrarLogo = true;
-
   correoAdmin = 'admin@Styket.com';
 
   eventos: Evento[] = [];
@@ -78,6 +69,7 @@ export class Admin implements OnInit {
 
   sidebarAbierta = false;
   mensajeExito: string | null = null;
+  seccionActiva: 'eventos' | 'usuarios' = 'eventos';
   private temporizadorMensaje: ReturnType<typeof setTimeout> | null = null;
 
   mostrarFormulario = false;
@@ -97,7 +89,11 @@ export class Admin implements OnInit {
   erroresReprogramar: ErroresReprogramar = {};
   reprogramando = false;
 
-  constructor(private eventoService: EventoService, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private eventoService: EventoService,
+    private cdr: ChangeDetectorRef,
+    private router: Router
+  ) { }
 
   ngOnInit(): void {
     this.cargarEventos();
@@ -123,7 +119,6 @@ export class Admin implements OnInit {
 
   get eventosFiltrados(): Evento[] {
     const texto = this.busquedaTexto.trim().toLowerCase();
-
     return this.eventos.filter((evento) => {
       const coincideTexto = !texto || evento.nombreEvento?.toLowerCase().includes(texto);
       const coincideTipo = this.filtroTipo === 'todos' || evento.tipoEvento === this.filtroTipo;
@@ -159,17 +154,15 @@ export class Admin implements OnInit {
 
   formatearFecha(fecha: string | undefined): string {
     if (!fecha) return '—';
-
-    const partes = fecha.slice(0, 10).split('-').map(Number);
+    const partes = fecha.slice(0, 10).split('-').map(Number);  // ← corregido
     if (partes.length !== 3 || partes.some((parte) => Number.isNaN(parte))) return fecha;
-
     const fechaUtc = new Date(Date.UTC(partes[0], partes[1] - 1, partes[2]));
     return fechaUtc.toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   }
 
   private mostrarMensajeExito(mensaje: string): void {
     this.mensajeExito = mensaje;
-    if (this.temporizadorMensaje) clearTimeout(this.temporizadorMensaje);
+    if (this.temporizadorMensaje) clearTimeout(this.temporizadorMensaje);  // ← corregido
     this.temporizadorMensaje = setTimeout(() => {
       this.mensajeExito = null;
       this.cdr.markForCheck();
@@ -221,31 +214,25 @@ export class Admin implements OnInit {
     if (!this.formEvento.nombreEvento.trim()) {
       errores.nombreEvento = 'El nombre del evento es obligatorio';
     }
-
     if (!this.formEvento.fechaInicio) {
       errores.fechaInicio = 'La fecha de inicio es obligatoria';
     }
-
     if (!this.formEvento.fechaFin) {
       errores.fechaFin = 'La fecha de fin es obligatoria';
     } else if (this.formEvento.fechaInicio && this.formEvento.fechaFin <= this.formEvento.fechaInicio) {
       errores.fechaFin = 'La fecha de fin debe ser posterior a la fecha de inicio';
     }
-
     if (!this.formEvento.lugar.trim()) {
       errores.lugar = 'El lugar es obligatorio';
     }
-
     if (!this.formEvento.tipoEvento.trim()) {
       errores.tipoEvento = 'El tipo de evento es obligatorio';
     }
-
     if (this.formEvento.aforo === null || this.formEvento.aforo === undefined) {
       errores.aforo = 'El aforo es obligatorio';
     } else if (!Number.isInteger(this.formEvento.aforo) || this.formEvento.aforo <= 0) {
       errores.aforo = 'El aforo debe ser un número entero mayor que cero';
     }
-
     if (this.formEvento.imagen.trim() && !this.esUrlValida(this.formEvento.imagen.trim())) {
       errores.imagen = 'Ingrese una URL de imagen válida (http o https)';
     }
@@ -314,7 +301,6 @@ export class Admin implements OnInit {
     if (!this.formReprogramar.fechaInicio) {
       errores.fechaInicio = 'La fecha de inicio es obligatoria';
     }
-
     if (!this.formReprogramar.fechaFin) {
       errores.fechaFin = 'La fecha de fin es obligatoria';
     } else if (this.formReprogramar.fechaInicio && this.formReprogramar.fechaFin <= this.formReprogramar.fechaInicio) {
@@ -387,5 +373,10 @@ export class Admin implements OnInit {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  cerrarSesion(): void {
+    localStorage.removeItem('usuario');
+    this.router.navigate(['/']);
   }
 }

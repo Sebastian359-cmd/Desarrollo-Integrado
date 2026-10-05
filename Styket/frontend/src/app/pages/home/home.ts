@@ -29,6 +29,18 @@ interface CategoriaDestacada {
   templateUrl: './home.html',
 })
 export class Home {
+  usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+  mostrarDropdown = false;
+
+  get estaLogueado() {
+    return this.usuario !== null;
+  }
+
+  cerrarSesion() {
+    localStorage.removeItem('usuario');
+    window.location.href = '/login';
+  }
+
   estadisticas = [
     { numero: '120+', etiqueta: 'Eventos activos' },
     { numero: '50K+', etiqueta: 'Entradas vendidas' },
