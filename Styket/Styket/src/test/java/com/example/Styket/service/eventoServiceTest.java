@@ -10,7 +10,6 @@ package com.example.Styket.service;
  */
 import com.example.Styket.entity.Evento;
 import com.example.Styket.repository.EventoRepository;
-import com.example.Styket.service.EventoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

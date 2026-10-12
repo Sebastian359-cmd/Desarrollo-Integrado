@@ -1,4 +1,3 @@
-
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -7,8 +6,16 @@ import { HttpClient } from '@angular/common/http';
 interface UsuarioLogin {
   id: number;
   nombre: string;
+  apellido: string;
   correo: string;
   rol: string;
+}
+
+interface RespuestaLogin {
+  token: string;
+  tipo: string;
+  expiraEnSegundos: number;
+  usuario: UsuarioLogin;
 }
 
 @Component({
@@ -19,7 +26,6 @@ interface UsuarioLogin {
   templateUrl: './login.html',
 })
 export class Login {
-
   private router = inject(Router);
   private http = inject(HttpClient);
 
@@ -38,12 +44,10 @@ export class Login {
   ingresando: boolean = false;
 
   ingresar(): void {
-    // Limpiar mensajes anteriores
     this.errorCorreo = '';
     this.errorContrasena = '';
     this.errorGeneral = '';
 
-    // Validar campos obligatorios
     if (!this.correo.trim()) {
       this.errorCorreo = 'El correo es obligatorio';
     }
@@ -56,50 +60,48 @@ export class Login {
       return;
     }
 
-    // Evitar múltiples solicitudes
     if (this.ingresando) {
       return;
     }
 
     this.ingresando = true;
 
-    // Consultar el backend, que valida contra la BD
-    this.http.post<UsuarioLogin>(
-      `${this.apiUrl}/login`,
-      {
+    this.http
+      .post<RespuestaLogin>(`${this.apiUrl}/login`, {
         correo: this.correo.trim(),
-        password: this.contrasena
-      }
-    ).subscribe({
-      next: (usuario) => {
+        password: this.contrasena,
+      })
+      .subscribe({
+        next: (respuesta) => {
+          const usuario = respuesta.usuario;
 
-        // Guardar solo los datos públicos recibidos
-        localStorage.setItem(
-          'usuario',
-          JSON.stringify(usuario)
-        );
+          // Guardar el token JWT para las peticiones protegidas
+          localStorage.setItem('token', respuesta.token);
 
-        this.ingresando = false;
+          // Guardar los datos públicos del usuario
+          localStorage.setItem('usuario', JSON.stringify(usuario));
 
-        // Redirigir según el rol de la BD
-        if (usuario.rol?.toLowerCase() === 'admin') {
-          this.router.navigate(['/admin']);
-        } else {
-          this.router.navigate(['/home']);
-        }
-      },
+          this.ingresando = false;
 
-      error: (error) => {
-        this.ingresando = false;
+          // Redirigir según el rol recibido del backend
+          if (usuario.rol?.trim().toUpperCase() === 'ADMIN') {
+            this.router.navigate(['/admin']);
+          } else {
+            this.router.navigate(['/home']);
+          }
+        },
 
-        if (error.status === 401 || error.status === 404) {
-          this.errorGeneral =
-            'Correo o contraseña incorrectos';
-        } else {
-          this.errorGeneral =
-            'No se pudo conectar con el servidor. Inténtalo nuevamente.';
-        }
-      }
-    });
+        error: (error) => {
+          this.ingresando = false;
+
+          if (error.status === 401 || error.status === 404) {
+            this.errorGeneral = 'Correo o contraseña incorrectos';
+          } else {
+            this.errorGeneral = 'No se pudo conectar con el servidor. Inténtalo nuevamente.';
+          }
+
+          console.error('Error al iniciar sesión:', error);
+        },
+      });
   }
 }

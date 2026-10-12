@@ -23,90 +23,73 @@ public class usuarioService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // Listar todos los usuarios
     public List<Usuario> listarUsuarios() {
         return usuarioRepository.findAll();
     }
 
-    // Buscar usuario por ID
     public Optional<Usuario> buscarPorId(Long id) {
         return usuarioRepository.findById(id);
     }
 
-    // Registrar usuario con contraseña protegida
     public Usuario guardarUsuario(Usuario usuario) {
+        usuario.setId(null);
+        usuario.setRol("CLIENTE");
         usuario.setPassword(
-            passwordEncoder.encode(usuario.getPassword())
-        );
+                passwordEncoder.encode(usuario.getPassword()));
 
         return usuarioRepository.save(usuario);
     }
 
-    // Actualizar usuario
     public Usuario actualizarUsuario(Long id, Usuario usuario) {
+        Optional<Usuario> usuarioExistente = usuarioRepository.findById(id);
 
-        Optional<Usuario> usuarioExistente =
-                usuarioRepository.findById(id);
-
-        if (usuarioExistente.isPresent()) {
-            Usuario existente = usuarioExistente.get();
-
-            existente.setNombre(usuario.getNombre());
-            existente.setApellido(usuario.getApellido());
-            existente.setTelefono(usuario.getTelefono());
-            existente.setCorreo(usuario.getCorreo());
-            existente.setRol(usuario.getRol());
-
-            // Cambiar contraseña solo si se proporcionó una nueva
-            if (usuario.getPassword() != null
-                    && !usuario.getPassword().isBlank()) {
-                existente.setPassword(
-                    passwordEncoder.encode(usuario.getPassword())
-                );
-            }
-
-            return usuarioRepository.save(existente);
+        if (usuarioExistente.isEmpty()) {
+            return null;
         }
 
-        return null;
+        Usuario existente = usuarioExistente.get();
+
+        existente.setNombre(usuario.getNombre());
+        existente.setApellido(usuario.getApellido());
+        existente.setTelefono(usuario.getTelefono());
+        existente.setCorreo(usuario.getCorreo());
+
+        if (usuario.getRol() != null
+                && !usuario.getRol().isBlank()) {
+            existente.setRol(usuario.getRol().trim().toUpperCase());
+        }
+
+        if (usuario.getPassword() != null
+                && !usuario.getPassword().isBlank()) {
+            existente.setPassword(
+                    passwordEncoder.encode(usuario.getPassword()));
+        }
+
+        return usuarioRepository.save(existente);
     }
 
-    // Eliminar usuario
     public boolean eliminarUsuario(Long id) {
-        if (usuarioRepository.existsById(id)) {
-            usuarioRepository.deleteById(id);
-            return true;
+        if (!usuarioRepository.existsById(id)) {
+            return false;
         }
 
-        return false;
+        usuarioRepository.deleteById(id);
+        return true;
     }
 
-    // Buscar por correo
     public Optional<Usuario> buscarPorCorreo(String correo) {
-        return usuarioRepository.findByCorreo(correo);
+        return usuarioRepository.findByCorreo(correo.trim());
     }
-
 
     public Optional<Usuario> login(String correo, String password) {
-    Optional<Usuario> resultado =
-            usuarioRepository.findByCorreo(correo.trim());
+        if (correo == null || password == null) {
+            return Optional.empty();
+        }
 
-    if (resultado.isEmpty()) {
-        System.out.println("LOGIN: correo no encontrado");
-        return Optional.empty();
+        return usuarioRepository.findByCorreo(correo.trim())
+                .filter(usuario -> usuario.getPassword() != null
+                        && passwordEncoder.matches(
+                                password,
+                                usuario.getPassword()));
     }
-
-    Usuario usuario = resultado.get();
-
-    boolean coincide = passwordEncoder.matches(
-            password,
-            usuario.getPassword()
-    );
-
-    System.out.println("LOGIN: usuario encontrado");
-    System.out.println("LOGIN: contraseña coincide = " + coincide);
-    System.out.println("LOGIN: rol = " + usuario.getRol());
-
-    return coincide ? Optional.of(usuario) : Optional.empty();
-}
 }

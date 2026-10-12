@@ -1,19 +1,14 @@
+
 package com.example.Styket.controller;
 
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import com.example.Styket.dto.AuthResponse;
 import com.example.Styket.entity.Usuario;
+import com.example.Styket.service.JwtService;
 import com.example.Styket.service.usuarioService;
 
 @RestController
@@ -22,9 +17,13 @@ import com.example.Styket.service.usuarioService;
 public class UsuarioController {
 
     private final usuarioService usuarioService;
+    private final JwtService jwtService;
 
-    public UsuarioController(usuarioService usuarioService) {
+    public UsuarioController(
+            usuarioService usuarioService,
+            JwtService jwtService) {
         this.usuarioService = usuarioService;
+        this.jwtService = jwtService;
     }
 
     @GetMapping
@@ -33,16 +32,18 @@ public class UsuarioController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Usuario> buscarPorId(@PathVariable Long id) {
-
+    public ResponseEntity<Usuario> buscarPorId(
+            @PathVariable Long id) {
         return usuarioService.buscarPorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<Usuario> guardarUsuario(@RequestBody Usuario usuario) {
-        return ResponseEntity.ok(usuarioService.guardarUsuario(usuario));
+    public ResponseEntity<Usuario> guardarUsuario(
+            @RequestBody Usuario usuario) {
+        return ResponseEntity.ok(
+                usuarioService.guardarUsuario(usuario));
     }
 
     @PutMapping("/{id}")
@@ -60,7 +61,8 @@ public class UsuarioController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarUsuario(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminarUsuario(
+            @PathVariable Long id) {
 
         if (usuarioService.eliminarUsuario(id)) {
             return ResponseEntity.noContent().build();
@@ -70,20 +72,37 @@ public class UsuarioController {
     }
 
     @GetMapping("/correo/{correo}")
-    public ResponseEntity<Usuario> buscarPorCorreo(@PathVariable String correo) {
-
+    public ResponseEntity<Usuario> buscarPorCorreo(
+            @PathVariable String correo) {
         return usuarioService.buscarPorCorreo(correo)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Usuario> login(@RequestBody Usuario usuario) {
+    public ResponseEntity<AuthResponse> login(
+            @RequestBody Usuario usuario) {
 
         return usuarioService.login(
                 usuario.getCorreo(),
-                usuario.getPassword())
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(401).build());
+                usuario.getPassword()).map(autenticado -> {
+                    String token = jwtService.generarToken(autenticado);
+
+                    AuthResponse.UsuarioPublico datosUsuario = new AuthResponse.UsuarioPublico(
+                            autenticado.getId(),
+                            autenticado.getNombre(),
+                            autenticado.getApellido(),
+                            autenticado.getCorreo(),
+                            autenticado.getRol().toUpperCase());
+
+                    AuthResponse respuesta = new AuthResponse(
+                            token,
+                            "Bearer",
+                            jwtService.getExpirationSeconds(),
+                            datosUsuario);
+
+                    return ResponseEntity.ok(respuesta);
+
+                }).orElseGet(() -> ResponseEntity.status(401).build());
     }
 }
