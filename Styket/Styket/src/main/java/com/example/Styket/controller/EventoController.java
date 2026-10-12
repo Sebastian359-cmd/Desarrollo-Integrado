@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.Styket.entity.Evento;
@@ -19,10 +20,9 @@ import com.example.Styket.service.EventoService;
 @RestController
 @RequestMapping("/api/eventos")
 @CrossOrigin(origins = "http://localhost:4200")
-    public class EventoController {
+public class EventoController {
 
     private final EventoService eventoService;
-
 
     public EventoController(EventoService eventoService) {
         this.eventoService = eventoService;
@@ -56,8 +56,7 @@ import com.example.Styket.service.EventoService;
             @PathVariable Long id,
             @RequestBody Evento evento) {
 
-        Evento eventoActualizado =
-                eventoService.actualizarEvento(id, evento);
+        Evento eventoActualizado = eventoService.actualizarEvento(id, evento);
 
         if (eventoActualizado == null) {
             return ResponseEntity.notFound().build();
@@ -77,5 +76,13 @@ import com.example.Styket.service.EventoService;
         }
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/buscar")
+    public ResponseEntity<List<Evento>> buscarPorTipo(
+            @RequestParam String tipo) {
+
+        return ResponseEntity.ok(
+                eventoService.buscarPorTipo(tipo));
     }
 }
