@@ -2,7 +2,13 @@ com\example\Styket\repository\UsuarioRepository.class
 com\example\Styket\controller\EventoController.class
 com\example\Styket\repository\EventoRepository.class
 com\example\Styket\controller\UsuarioController.class
+com\example\Styket\dto\AuthResponse.class
+com\example\Styket\config\OpenApiConfig.class
+com\example\Styket\config\SecurityConfig.class
+com\example\Styket\config\PasswordConfig.class
 com\example\Styket\entity\Evento.class
+com\example\Styket\service\JwtService.class
+com\example\Styket\dto\AuthResponse$UsuarioPublico.class
 com\example\Styket\service\usuarioService.class
 com\example\Styket\StyketApplication.class
 com\example\Styket\entity\Usuario.class

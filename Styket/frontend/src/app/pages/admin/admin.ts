@@ -1,8 +1,11 @@
+
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Evento } from '../../models/evento.model';
+import { Usuario } from '../../models/usuario.model';
 import { EventoService } from '../../services/evento.service';
+import { UsuarioService } from '../../services/usuario.service';
 
 interface EventoFormulario {
   nombreEvento: string;
@@ -60,12 +63,18 @@ export class Admin implements OnInit {
   mostrarLogo = true;
   correoAdmin = 'admin@Styket.com';
 
+  // Eventos
   eventos: Evento[] = [];
   cargando = false;
   error: string | null = null;
-
   busquedaTexto = '';
   filtroTipo = 'todos';
+
+  // Usuarios
+  usuarios: Usuario[] = [];
+  cargandoUsuarios = false;
+  busquedaUsuario = '';
+  filtroRol = 'todos';
 
   sidebarAbierta = false;
   mensajeExito: string | null = null;
@@ -91,13 +100,17 @@ export class Admin implements OnInit {
 
   constructor(
     private eventoService: EventoService,
+    private usuarioService: UsuarioService,
     private cdr: ChangeDetectorRef,
     private router: Router
   ) { }
 
   ngOnInit(): void {
     this.cargarEventos();
+    this.cargarUsuarios();
   }
+
+  // ── EVENTOS ──
 
   cargarEventos(): void {
     this.cargando = true;
@@ -131,6 +144,75 @@ export class Admin implements OnInit {
     return Array.from(new Set(tipos)).sort();
   }
 
+  // ── USUARIOS ──
+
+  cargarUsuarios(): void {
+    this.cargandoUsuarios = true;
+    this.usuarioService.listar().subscribe({
+      next: (usuarios) => {
+        this.usuarios = usuarios ?? [];
+        this.cargandoUsuarios = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.cargandoUsuarios = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  get usuariosFiltrados(): Usuario[] {
+    const texto = (this.busquedaUsuario ?? '').trim().toLowerCase();
+    const rolFiltro = (this.filtroRol ?? 'todos').trim().toLowerCase();
+
+    const normalizarRol = (valor: string): string => {
+      const rol = valor.trim().toLowerCase();
+
+      if (['admin', 'administrador'].includes(rol)) {
+        return 'admin';
+      }
+
+      if (['cliente', 'user'].includes(rol)) {
+        return 'cliente';
+      }
+
+      return rol;
+    };
+
+    return this.usuarios.filter((u) => {
+      const nombre = (u.nombre ?? '').trim().toLowerCase();
+      const correo = (u.correo ?? '').trim().toLowerCase();
+      const rol = normalizarRol(u.rol ?? '');
+
+      const coincideTexto =
+        !texto ||
+        nombre.includes(texto) ||
+        correo.includes(texto);
+
+      const coincideRol =
+        rolFiltro === 'todos' ||
+        rol === normalizarRol(rolFiltro);
+
+      return coincideTexto && coincideRol;
+    });
+  }
+
+  eliminarUsuario(id: number): void {
+    if (!confirm('¿Está seguro de eliminar este usuario?')) return;
+    this.usuarioService.eliminar(id).subscribe({
+      next: () => {
+        this.mostrarMensajeExito('Usuario eliminado correctamente');
+        this.cargarUsuarios();
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  // ── SIDEBAR ──
+
   alternarSidebar(): void {
     this.sidebarAbierta = !this.sidebarAbierta;
   }
@@ -154,7 +236,7 @@ export class Admin implements OnInit {
 
   formatearFecha(fecha: string | undefined): string {
     if (!fecha) return '—';
-    const partes = fecha.slice(0, 10).split('-').map(Number);  // ← corregido
+    const partes = fecha.slice(0, 10).split('-').map(Number);
     if (partes.length !== 3 || partes.some((parte) => Number.isNaN(parte))) return fecha;
     const fechaUtc = new Date(Date.UTC(partes[0], partes[1] - 1, partes[2]));
     return fechaUtc.toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -162,7 +244,7 @@ export class Admin implements OnInit {
 
   private mostrarMensajeExito(mensaje: string): void {
     this.mensajeExito = mensaje;
-    if (this.temporizadorMensaje) clearTimeout(this.temporizadorMensaje);  // ← corregido
+    if (this.temporizadorMensaje) clearTimeout(this.temporizadorMensaje);
     this.temporizadorMensaje = setTimeout(() => {
       this.mensajeExito = null;
       this.cdr.markForCheck();
