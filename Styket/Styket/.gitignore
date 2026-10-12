@@ -1,0 +1,41 @@
+# Java: archivos compilados
+*.class
+
+# Logs
+*.log
+
+# Archivos temporales
+*.tmp
+*.ctxt
+hs_err_pid*
+replay_pid*
+
+# Maven: archivos generados
+**/target/
+
+# Paquetes generados
+*.jar
+*.war
+*.nar
+*.ear
+
+# IDEs
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.factorypath
+
+# Visual Studio Code: configuración personal
+.vscode/
+
+# Directorios de compilación
+bin/
+build/
+
+# Node.js y Angular
+**/node_modules/
+**/dist/
+.angular/
+

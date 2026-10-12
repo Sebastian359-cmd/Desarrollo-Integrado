@@ -1,14 +1,18 @@
 <div class="contenedor-registro">
-
   <div class="panel-izquierdo">
     <div class="marca">
-      <img src="Styket_Logo.PNG" alt="Styket Logo">
+      <img src="Styket_Logo.PNG" alt="Styket Logo" />
       <p>TU ENTRADA AL ESPECTÁCULO</p>
     </div>
+
     <div class="texto-principal">
       <h1>VIVE CADA <span>MOMENTO</span> AL MÁXIMO.</h1>
-      <p>Conciertos, teatro, deportes y festivales. Encuentra, selecciona y compra tu entrada en segundos.</p>
+      <p>
+        Conciertos, teatro, deportes y festivales. Encuentra, selecciona y compra tu entrada en
+        segundos.
+      </p>
     </div>
+
     <div class="etiquetas">
       <span>🎵 Conciertos</span>
       <span>🎭 Teatro</span>
@@ -16,19 +20,32 @@
       <span>⚽ Deportes</span>
       <span>🎆 Festivales</span>
     </div>
+
     <p class="frase">"La experiencia comienza antes de llegar al venue."</p>
   </div>
 
   <div class="panel-derecho">
     <div class="pestanas">
-      <button class="pestana" [class.activa]="hoveredPestana === 'login'"
-        [class.oscura]="hoveredPestana === 'register' || hoveredPestana === ''" (mouseenter)="hoveredPestana = 'login'"
-        (mouseleave)="hoveredPestana = ''" (click)="irALogin()">
+      <button
+        type="button"
+        class="pestana"
+        [class.activa]="hoveredPestana === 'login'"
+        [class.oscura]="hoveredPestana === 'register' || hoveredPestana === ''"
+        (mouseenter)="hoveredPestana = 'login'"
+        (mouseleave)="hoveredPestana = ''"
+        (click)="irALogin()"
+      >
         Iniciar sesión
       </button>
-      <button class="pestana" [class.activa]="pestanaActiva === 'register' && hoveredPestana !== 'login'"
-        [class.oscura]="hoveredPestana === 'login'" (mouseenter)="hoveredPestana = 'register'"
-        (mouseleave)="hoveredPestana = ''">
+
+      <button
+        type="button"
+        class="pestana"
+        [class.activa]="pestanaActiva === 'register' && hoveredPestana !== 'login'"
+        [class.oscura]="hoveredPestana === 'login'"
+        (mouseenter)="hoveredPestana = 'register'"
+        (mouseleave)="hoveredPestana = ''"
+      >
         Crear cuenta
       </button>
     </div>
@@ -38,62 +55,117 @@
 
     <div class="fila-doble">
       <div class="grupo-campo">
-        <label>Nombre</label>
-        <input type="text" placeholder="Ana" [(ngModel)]="nombre">
+        <label for="nombre">Nombre</label>
+        <input
+          id="nombre"
+          type="text"
+          name="nombre"
+          placeholder="Ana"
+          [(ngModel)]="nombre"
+          autocomplete="given-name"
+        />
+
         @if (errorNombre) {
-        <span class="error">{{ errorNombre }}</span>
+          <span class="error">{{ errorNombre }}</span>
         }
       </div>
+
       <div class="grupo-campo">
-        <label>Apellido</label>
-        <input type="text" placeholder="García" [(ngModel)]="apellido">
+        <label for="apellido">Apellido</label>
+        <input
+          id="apellido"
+          type="text"
+          name="apellido"
+          placeholder="García"
+          [(ngModel)]="apellido"
+          autocomplete="family-name"
+        />
+
         @if (errorApellido) {
-        <span class="error">{{ errorApellido }}</span>
+          <span class="error">{{ errorApellido }}</span>
         }
       </div>
     </div>
 
     <div class="grupo-campo">
-      <label>Correo electrónico</label>
-      <input type="email" placeholder="tu@email.com" [(ngModel)]="correo">
+      <label for="correo">Correo electrónico</label>
+      <input
+      autocomplete="off"
+        id="correo"
+        type="email"
+        name="correo"
+        placeholder="tu@email.com"
+        [(ngModel)]="correo"
+        autocomplete="email"
+      />
+
       @if (errorCorreo) {
-      <span class="error">{{ errorCorreo }}</span>
+        <span class="error">{{ errorCorreo }}</span>
       }
     </div>
 
     <div class="grupo-campo">
-      <label>Teléfono</label>
-      <input type="tel" placeholder="+51 999 999 999" [(ngModel)]="telefono">
+      <label for="telefono">Teléfono</label>
+      <input
+        id="telefono"
+        type="tel"
+        name="telefono"
+        placeholder="+51 999 999 999"
+        [(ngModel)]="telefono"
+        autocomplete="tel"
+      />
+
       @if (errorTelefono) {
-      <span class="error">{{ errorTelefono }}</span>
+        <span class="error">{{ errorTelefono }}</span>
       }
     </div>
 
     <div class="grupo-campo">
-      <label>Contraseña</label>
-      <input type="password" placeholder="Mín. 8 caracteres" [(ngModel)]="contrasena">
+      <label for="contrasena">Contraseña</label>
+      <input
+        id="contrasena"
+        type="password"
+        name="contrasena"
+        placeholder="Mín. 8 caracteres"
+        [(ngModel)]="contrasena"
+        autocomplete="new-password"
+      />
+
       @if (errorContrasena) {
-      <span class="error">{{ errorContrasena }}</span>
+        <span class="error">{{ errorContrasena }}</span>
       }
     </div>
 
     <div class="grupo-campo">
-      <label>Confirmar contraseña</label>
-      <input type="password" placeholder="Repite tu contraseña" [(ngModel)]="confirmarContrasena">
+      <label for="confirmarContrasena">Confirmar contraseña</label>
+      <input
+        id="confirmarContrasena"
+        type="password"
+        name="confirmarContrasena"
+        placeholder="Repite tu contraseña"
+        [(ngModel)]="confirmarContrasena"
+        autocomplete="new-password"
+      />
+
       @if (errorConfirmar) {
-      <span class="error">{{ errorConfirmar }}</span>
+        <span class="error">{{ errorConfirmar }}</span>
       }
     </div>
-
-    <button class="btn-registrar" (click)="registrar()">Crear cuenta</button>
 
     @if (errorGeneral) {
-    <span class="error error-general">{{ errorGeneral }}</span>
+      <span class="error error-general" role="alert">
+        {{ errorGeneral }}
+      </span>
     }
 
+    <button class="btn-registrar" type="button" [disabled]="registrando" (click)="registrar()">
+      {{ registrando ? 'Creando cuenta...' : 'Crear cuenta' }}
+    </button>
+
     <p class="terminos">
-      Al continuar aceptas nuestros <a href="#">Términos de uso</a> y <a href="#">Política de privacidad</a>
+      Al continuar aceptas nuestros
+      <a href="#">Términos de uso</a> y
+      <a href="#">Política de privacidad</a>
     </p>
   </div>
-
 </div>

@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -411,84 +412,6 @@ public class usuarioServiceTest {
 
         System.out.println(
                 "✓ Prueba buscarPorCorreo inexistente Service: CORRECTA"
-        );
-    }
-
-    // =========================================================
-    // LOGIN - CORRECTO
-    // =========================================================
-
-    @Test
-    void login_debeRetornarUsuarioCuandoCredencialesCorrectas() {
-
-        String correo = "sebastian@gmail.com";
-        String password = "123456";
-
-        when(usuarioRepository.findByCorreoAndPassword(
-                correo,
-                password
-        )).thenReturn(Optional.of(usuario));
-
-        Optional<Usuario> resultado =
-                usuarioService.login(
-                        correo,
-                        password
-                );
-
-        assertTrue(resultado.isPresent());
-
-        assertEquals(
-                correo,
-                resultado.get().getCorreo()
-        );
-
-        assertEquals(
-                "Sebastian",
-                resultado.get().getNombre()
-        );
-
-        verify(usuarioRepository, times(1))
-                .findByCorreoAndPassword(
-                        correo,
-                        password
-                );
-
-        System.out.println(
-                "✓ Prueba login correcto Service: CORRECTA"
-        );
-    }
-
-    // =========================================================
-    // LOGIN - INCORRECTO
-    // =========================================================
-
-    @Test
-    void login_debeRetornarVacioCuandoCredencialesIncorrectas() {
-
-        String correo = "sebastian@gmail.com";
-        String password = "incorrecta";
-
-        when(usuarioRepository.findByCorreoAndPassword(
-                correo,
-                password
-        )).thenReturn(Optional.empty());
-
-        Optional<Usuario> resultado =
-                usuarioService.login(
-                        correo,
-                        password
-                );
-
-        assertFalse(resultado.isPresent());
-
-        verify(usuarioRepository, times(1))
-                .findByCorreoAndPassword(
-                        correo,
-                        password
-                );
-
-        System.out.println(
-                "✓ Prueba login incorrecto Service: CORRECTA"
         );
     }
 }

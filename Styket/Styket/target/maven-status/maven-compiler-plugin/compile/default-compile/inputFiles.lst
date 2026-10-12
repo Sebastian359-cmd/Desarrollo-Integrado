@@ -1,9 +1,10 @@
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\EventoController.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\UsuarioController.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Evento.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Usuario.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\EventoRepository.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\UsuarioRepository.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\EventoService.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\usuarioService.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\StyketApplication.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\config\PasswordConfig.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\EventoController.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\UsuarioController.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Evento.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Usuario.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\EventoRepository.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\UsuarioRepository.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\EventoService.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\usuarioService.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\StyketApplication.java
