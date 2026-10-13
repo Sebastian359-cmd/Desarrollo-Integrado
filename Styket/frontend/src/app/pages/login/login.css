@@ -158,6 +158,7 @@ h2 {
   text-align: right;
 }
 
+
 .btn-ingresar {
   background: linear-gradient(135deg, #F030A0, #8040E0, #4060F0);
   color: white;
@@ -168,6 +169,7 @@ h2 {
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.3s;
+  margin-top: 1rem;
 }
 
 .btn-ingresar:hover {
