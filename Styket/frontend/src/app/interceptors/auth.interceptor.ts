@@ -2,27 +2,34 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const esLogin = req.url.endsWith('/api/usuarios/login');
+  const ruta = req.url.split('?')[0];
+
+  const esLogin = ruta.endsWith('/api/usuarios/login');
 
   const esRegistro =
-    req.url.endsWith('/api/usuarios') && req.method === 'POST';
+    ruta.endsWith('/api/usuarios') && req.method === 'POST';
 
-  // El login y el registro no necesitan un token previo.
-  if (esLogin || esRegistro) {
+  const esConsultaPublicaEventos =
+    req.method === 'GET' &&
+    (ruta.endsWith('/api/eventos') ||
+      ruta.includes('/api/eventos/'));
+
+  // Estas peticiones públicas no necesitan enviar un token.
+  if (esLogin || esRegistro || esConsultaPublicaEventos) {
     return next(req);
   }
 
-  // Las demás peticiones deben incluir el token si existe.
+  // Las demás peticiones envían el token si existe.
   const token = localStorage.getItem('token');
 
   if (token) {
-    const requestConToken = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`
-      }
-    });
-
-    return next(requestConToken);
+    return next(
+      req.clone({
+        setHeaders: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+    );
   }
 
   return next(req);
