@@ -5,6 +5,7 @@ import { Home } from './pages/home/home';
 import { Register } from './pages/register/register';
 import { Admin } from './pages/admin/admin';
 import { Events } from './pages/events/events';
+import { Productos } from './pages/productos/productos';
 import { Layout } from './shared/layout/layout';
 import { authGuard } from './guards/auth.guard';
 
@@ -15,6 +16,7 @@ export const routes: Routes = [
     children: [
       { path: '', component: Home, pathMatch: 'full' },
       { path: 'eventos', component: Events },
+      { path: 'productos', component: Productos },
     ],
   },
   { path: 'login', component: Login },
