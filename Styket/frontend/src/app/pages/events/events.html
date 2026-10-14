@@ -1,14 +1,26 @@
-<section class="hero-evento" [style.background-image]="'linear-gradient(180deg, rgba(10,10,15,.35), #0a0a0f), url(' + evento.imagen + ')'">
+@if (cargando()) {
+<div class="estado-evento">
+  <div class="spinner"></div>
+  <p>Cargando evento...</p>
+</div>
+} @else if (error()) {
+<div class="estado-evento">
+  <p>{{ error() }}</p>
+  <a class="volver" routerLink="/productos">← Volver a productos</a>
+</div>
+} @else if (evento(); as e) {
+
+<section class="hero-evento"
+  [style.background-image]="'linear-gradient(180deg, rgba(10,10,15,.35), #0a0a0f), url(' + imagenDe(e) + ')'">
   <div class="hero-contenido">
     <div class="migas">
-      <a class="volver" routerLink="/">← Todos los eventos</a>
-      <span class="insignia-evento">{{ evento.categoria }}</span>
+      <a class="volver" routerLink="/productos">← Todos los eventos</a>
+      <span class="insignia-evento">{{ e.tipoEvento || 'Evento' }}</span>
     </div>
     <h1 class="titulo-evento">
-      {{ evento.tituloLinea1 }}<br>
-      <span class="acento">{{ evento.tituloLinea2 }}</span>
+      @if (tituloPrincipal(e)) { {{ tituloPrincipal(e) }}<br> }
+      <span class="acento">{{ tituloAcento(e) }}</span>
     </h1>
-    <p class="lema">{{ evento.lema }}</p>
   </div>
 </section>
 
@@ -20,52 +32,33 @@
         <span class="dato-icono">📅</span>
         <div>
           <small>Fecha</small>
-          <strong>{{ evento.fecha }}</strong>
-        </div>
-      </div>
-      <div class="dato">
-        <span class="dato-icono">🕒</span>
-        <div>
-          <small>Horario</small>
-          <strong>{{ evento.horario }}</strong>
-          <span>{{ evento.puertas }}</span>
+          <strong>{{ fechaTexto(e) }}</strong>
         </div>
       </div>
       <div class="dato">
         <span class="dato-icono">📍</span>
         <div>
           <small>Lugar</small>
-          <strong>{{ evento.lugar }}</strong>
-          <span>{{ evento.ciudad }}</span>
+          <strong>{{ e.lugar }}</strong>
+        </div>
+      </div>
+      <div class="dato">
+        <span class="dato-icono">👥</span>
+        <div>
+          <small>Aforo</small>
+          <strong>{{ e.aforo }} personas</strong>
         </div>
       </div>
     </div>
 
     <section class="bloque">
       <span class="etiqueta">Sobre el evento</span>
-      <h2 class="titulo-bloque">La música se siente diferente bajo las estrellas.</h2>
-      @for (parrafo of evento.descripcion; track $index) {
+      <h2 class="titulo-bloque">{{ e.nombreEvento }}</h2>
+      @for (parrafo of parrafos(e); track $index) {
       <p class="parrafo">{{ parrafo }}</p>
+      } @empty {
+      <p class="parrafo">Este evento aún no tiene descripción.</p>
       }
-      <ul class="beneficios">
-        @for (beneficio of evento.beneficios; track beneficio) {
-        <li><span class="check">✓</span> {{ beneficio }}</li>
-        }
-      </ul>
-    </section>
-
-    <section class="bloque">
-      <span class="etiqueta">Line-up</span>
-      <h2 class="titulo-bloque">Una noche, {{ evento.lineup.length }} universos sonoros.</h2>
-      <ol class="lineup">
-        @for (artista of evento.lineup; track artista.nombre) {
-        <li>
-          <span class="hora">{{ artista.hora }}</span>
-          <strong class="artista">{{ artista.nombre }}</strong>
-          <span class="genero">{{ artista.genero }}</span>
-        </li>
-        }
-      </ol>
     </section>
   </div>
 
@@ -73,8 +66,13 @@
     <div class="tarjeta-compra">
       <div class="compra-cabecera">
         <div>
+          @if (e.precio != null) {
           <small class="desde">Entradas desde</small>
-          <div class="precio"><span class="moneda">S/</span>{{ evento.zonas[0].precio }}<span class="decimales">.00</span></div>
+          <div class="precio"><span class="moneda">S/</span>{{ e.precio }}<span class="decimales">.00</span></div>
+          } @else {
+          <small class="desde">Entradas</small>
+          <div class="precio">Disponibles</div>
+          }
         </div>
         <div class="iconos-accion">
           <button class="btn-icono" [class.activo]="favorito" (click)="favorito = !favorito"
@@ -83,73 +81,60 @@
         </div>
       </div>
 
-      <p class="disponibilidad"><span class="punto-verde"></span> Entradas disponibles</p>
-
-      <div class="zonas">
-        @for (zona of evento.zonas; track zona.nombre) {
-        <button class="zona" [class.seleccionada]="zona === zonaSeleccionada" (click)="seleccionarZona(zona)">
-          <span>
-            <strong>{{ zona.nombre }}</strong>
-            <small>{{ zona.descripcion }}</small>
-          </span>
-          <span class="zona-precio">S/ {{ zona.precio }}</span>
-        </button>
-        }
-      </div>
+      <p class="disponibilidad"><span class="punto-verde"></span> Aforo: {{ e.aforo }} personas</p>
 
       <div class="fila-cantidad">
         <span>Cantidad</span>
         <div class="contador">
           <button (click)="cambiarCantidad(-1)" [disabled]="cantidad <= 1" aria-label="Quitar una entrada">−</button>
           <span>{{ cantidad }}</span>
-          <button (click)="cambiarCantidad(1)" [disabled]="cantidad >= maxEntradas" aria-label="Agregar una entrada">+</button>
+          <button (click)="cambiarCantidad(1)" [disabled]="cantidad >= maxEntradas"
+            aria-label="Agregar una entrada">+</button>
         </div>
       </div>
 
+      @if (total(e) != null) {
       <div class="fila-total">
         <span>Total</span>
-        <strong>S/ {{ total }}.00</strong>
+        <strong>S/ {{ total(e) }}.00</strong>
       </div>
+      }
 
-      <button class="btn-comprar-grande" (click)="comprar()">Comprar entradas →</button>
+      <button class="btn-comprar-grande" (click)="comprar(e)">Comprar entradas →</button>
       <p class="nota-segura">Compra segura y confirmación inmediata</p>
 
       @if (mensaje) {
       <p class="mensaje-compra">{{ mensaje }}</p>
       }
     </div>
-
-    <div class="aviso-edad">
-      <span>👥</span>
-      <div>
-        <strong>Evento para mayores de 18 años</strong>
-        <small>Presenta tu documento de identidad al ingresar.</small>
-      </div>
-    </div>
   </aside>
 </div>
 
+@if (relacionados().length > 0) {
 <section class="relacionados">
   <div class="relacionados-cabecera">
     <div>
       <span class="etiqueta">Sigue explorando</span>
       <h2 class="titulo-bloque">También te puede gustar</h2>
     </div>
-    <a class="ver-todos" routerLink="/">Ver todos →</a>
+    <a class="ver-todos" routerLink="/productos">Ver todos →</a>
   </div>
   <div class="grid-relacionados">
-    @for (rel of relacionados; track rel.titulo) {
-    <article class="tarjeta-rel">
+    @for (rel of relacionados(); track rel.id) {
+    <a class="tarjeta-rel" routerLink="/eventos" [queryParams]="{ id: rel.id }">
       <div class="imagen-rel"
-        [style.background-image]="'linear-gradient(0deg, rgba(0,0,0,.45), rgba(0,0,0,.1)), url(' + rel.imagen + ')'">
-        <span class="fecha-rel">{{ rel.fecha }}</span>
+        [style.background-image]="'linear-gradient(0deg, rgba(0,0,0,.45), rgba(0,0,0,.1)), url(' + imagenDe(rel) + ')'">
+        <span class="fecha-rel">{{ fechaCorta(rel.fechaInicio) }}</span>
       </div>
       <div class="info-rel">
-        <small class="categoria-rel">{{ rel.categoria }}</small>
-        <h3>{{ rel.titulo }}</h3>
+        <small class="categoria-rel">{{ rel.tipoEvento }}</small>
+        <h3>{{ rel.nombreEvento }}</h3>
         <p>📍 {{ rel.lugar }}</p>
       </div>
-    </article>
+    </a>
     }
   </div>
 </section>
+}
+
+}

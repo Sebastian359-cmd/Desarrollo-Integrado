@@ -13,6 +13,10 @@ export class EventoService {
     return this.http.get<Evento[]>(this.apiUrl);
   }
 
+  obtenerPorId(id: number): Observable<Evento> {
+    return this.http.get<Evento>(`${this.apiUrl}/${id}`);
+  }
+
   crear(evento: Evento): Observable<Evento> {
     return this.http.post<Evento>(this.apiUrl, evento);
   }

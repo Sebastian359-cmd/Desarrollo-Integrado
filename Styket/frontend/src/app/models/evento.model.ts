@@ -8,4 +8,5 @@ export interface Evento {
   aforo: number;
   imagen?: string;
   descripcion?: string;
+  precio?: number; // opcional: solo se muestra si el backend lo envía
 }

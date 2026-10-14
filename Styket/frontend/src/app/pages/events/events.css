@@ -599,3 +599,33 @@ button {
     grid-column: 2;
   }
 }
+
+.estado-evento {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  color: #a8a5a0;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid #1f1f29;
+  border-top-color: #8040E0;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+a.tarjeta-rel {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
