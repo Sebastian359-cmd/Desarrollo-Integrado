@@ -345,21 +345,32 @@ export class Admin implements OnInit {
         : this.eventoService.actualizar(this.eventoSeleccionado!.id!, payload);
 
     peticion.subscribe({
-      next: () => {
-        this.guardando = false;
-        this.mostrarFormulario = false;
-        this.mostrarMensajeExito(
-          this.modoFormulario === 'crear' ? 'Evento creado correctamente' : 'Evento actualizado correctamente'
-        );
-        this.cargarEventos();
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.guardando = false;
-        this.erroresForm = { ...this.erroresForm, general: 'No se pudo guardar el evento. Intente nuevamente.' };
-        this.cdr.markForCheck();
-      },
-    });
+  next: () => {
+    this.guardando = false;
+
+    this.mostrarFormulario = false;
+
+    this.mostrarMensajeExito(
+      this.modoFormulario === 'crear'
+        ? 'Evento creado correctamente'
+        : 'Evento actualizado correctamente'
+    );
+
+    this.cdr.detectChanges();
+    this.cargarEventos();
+  },
+  error: (error) => {
+    console.error('Error al guardar el evento:', error);
+
+    this.guardando = false;
+    this.erroresForm = {
+      ...this.erroresForm,
+      general: 'No se pudo guardar el evento. Intente nuevamente.',
+    };
+
+    this.cdr.detectChanges();
+  },
+});
   }
 
   abrirReprogramar(evento: Evento): void {
@@ -409,7 +420,7 @@ export class Admin implements OnInit {
         this.mostrarReprogramar = false;
         this.mostrarMensajeExito('Evento reprogramado correctamente');
         this.cargarEventos();
-        this.cdr.markForCheck();
+        this.cdr.detectChanges()
       },
       error: () => {
         this.reprogramando = false;
@@ -417,7 +428,7 @@ export class Admin implements OnInit {
           ...this.erroresReprogramar,
           general: 'No se pudo reprogramar el evento. Intente nuevamente.',
         };
-        this.cdr.markForCheck();
+        this.cdr.detectChanges()
       },
     });
   }
@@ -433,29 +444,37 @@ export class Admin implements OnInit {
     this.eventoAEliminar = null;
   }
 
-  confirmarEliminar(): void {
-    const evento = this.eventoAEliminar;
-    if (!evento?.id) return;
 
-    this.eliminando = true;
-    this.errorEliminar = null;
+confirmarEliminar(): void {
+  const evento = this.eventoAEliminar;
+  if (!evento?.id || this.eliminando) return;
 
-    this.eventoService.eliminar(evento.id).subscribe({
-      next: () => {
-        this.eliminando = false;
-        this.mostrarConfirmarEliminar = false;
-        this.eventoAEliminar = null;
-        this.mostrarMensajeExito('Evento eliminado correctamente');
-        this.cargarEventos();
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.eliminando = false;
-        this.errorEliminar = 'No se pudo eliminar el evento. Intente nuevamente.';
-        this.cdr.markForCheck();
-      },
-    });
-  }
+  this.eliminando = true;
+  this.errorEliminar = null;
+  this.cdr.detectChanges();
+
+  this.eventoService.eliminar(evento.id).subscribe({
+    next: () => {
+      this.eliminando = false;
+      this.mostrarConfirmarEliminar = false;
+      this.eventoAEliminar = null;
+
+      this.mostrarMensajeExito('Evento eliminado correctamente');
+      this.cdr.detectChanges();
+
+      this.cargarEventos();
+    },
+    error: (error) => {
+      console.error('Error al eliminar el evento:', error);
+
+      this.eliminando = false;
+      this.errorEliminar =
+        'No se pudo eliminar el evento. Intente nuevamente.';
+
+      this.cdr.detectChanges();
+    },
+  });
+}
 
   cerrarSesion(): void {
     localStorage.removeItem('usuario');
