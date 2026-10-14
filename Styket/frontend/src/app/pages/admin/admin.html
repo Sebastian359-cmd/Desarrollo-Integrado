@@ -8,7 +8,7 @@
   </button>
 
   @if (sidebarAbierta) {
-  <div class="fondo-sidebar" (click)="cerrarSidebar()"></div>
+  <div class="fondo-sidebar" (click)="$event.stopPropagation()"></div>
   }
 
   <aside class="sidebar" [class.sidebar-abierta]="sidebarAbierta">
@@ -366,7 +366,7 @@
 
 <!-- MODAL CREAR / EDITAR EVENTO -->
 @if (mostrarFormulario) {
-<div class="fondo-modal" (click)="cerrarFormulario()">
+<div class="fondo-modal" (click)="$event.stopPropagation()">
   <div class="modal-formulario" (click)="$event.stopPropagation()">
     <div class="modal-cabecera">
       <h2>{{ modoFormulario === 'crear' ? 'Nuevo Evento' : 'Editar Evento' }}</h2>
@@ -465,7 +465,7 @@
 
 <!-- MODAL REPROGRAMAR EVENTO -->
 @if (mostrarReprogramar) {
-<div class="fondo-modal" (click)="cerrarReprogramar()">
+<div class="fondo-modal" (click)="$event.stopPropagation()">
   <div class="modal-formulario modal-pequeno" (click)="$event.stopPropagation()">
     <div class="modal-cabecera">
       <h2>Reprogramar Evento</h2>
@@ -511,7 +511,7 @@
 
 <!-- MODAL CONFIRMAR ELIMINACIÓN -->
 @if (mostrarConfirmarEliminar) {
-<div class="fondo-modal" (click)="cancelarEliminar()">
+<div class="fondo-modal" (click)="$event.stopPropagation()">
   <div class="modal-formulario modal-pequeno" (click)="$event.stopPropagation()">
     <div class="modal-cabecera">
       <h2>Eliminar Evento</h2>
