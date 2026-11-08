@@ -1,10 +1,14 @@
+
 package com.example.Styket.controller;
 
 import com.example.Styket.entity.TipoEntrada;
 import com.example.Styket.service.TipoEntradaService;
-import java.util.List;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/tipos-entrada")
@@ -18,61 +22,47 @@ public class TipoEntradaController {
     }
 
     @GetMapping
-    public List<TipoEntrada> listarTiposEntrada() {
-        return tipoEntradaService.listarTiposEntrada();
+    public ResponseEntity<List<TipoEntrada>> listarTodos() {
+        return ResponseEntity.ok(tipoEntradaService.listarTodos());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<TipoEntrada> buscarPorId(@PathVariable Long id) {
-        TipoEntrada tipo = tipoEntradaService.buscarPorId(id);
-
-        if (tipo == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(tipo);
+        return ResponseEntity.ok(tipoEntradaService.buscarPorId(id));
     }
 
     @GetMapping("/zona/{zonaId}")
-    public List<TipoEntrada> listarPorZona(@PathVariable Long zonaId) {
-        return tipoEntradaService.listarPorZona(zonaId);
+    public ResponseEntity<List<TipoEntrada>> listarPorZona(
+            @PathVariable Long zonaId) {
+        return ResponseEntity.ok(
+                tipoEntradaService.listarPorZona(zonaId));
+    }
+
+    @GetMapping("/etapa/{etapa}")
+    public ResponseEntity<List<TipoEntrada>> listarPorEtapa(
+            @PathVariable String etapa) {
+        return ResponseEntity.ok(
+                tipoEntradaService.listarPorEtapa(etapa));
     }
 
     @PostMapping
-    public ResponseEntity<?> guardarTipoEntrada(
+    public ResponseEntity<TipoEntrada> guardar(
             @RequestBody TipoEntrada tipoEntrada) {
-        try {
-            return ResponseEntity.ok(
-                    tipoEntradaService.guardarTipoEntrada(tipoEntrada));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(tipoEntradaService.guardar(tipoEntrada));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizarTipoEntrada(
+    public ResponseEntity<TipoEntrada> actualizar(
             @PathVariable Long id,
             @RequestBody TipoEntrada tipoEntrada) {
-        try {
-            TipoEntrada actualizada =
-                    tipoEntradaService.actualizarTipoEntrada(id, tipoEntrada);
-
-            if (actualizada == null) {
-                return ResponseEntity.notFound().build();
-            }
-
-            return ResponseEntity.ok(actualizada);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(
+                tipoEntradaService.actualizar(id, tipoEntrada));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarTipoEntrada(@PathVariable Long id) {
-        if (!tipoEntradaService.eliminarTipoEntrada(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        tipoEntradaService.eliminar(id);
         return ResponseEntity.noContent().build();
     }
 }

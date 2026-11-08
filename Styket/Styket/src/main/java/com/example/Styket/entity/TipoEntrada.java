@@ -1,7 +1,9 @@
+
 package com.example.Styket.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "tipos_entrada")
@@ -13,7 +15,6 @@ public class TipoEntrada {
 
     private String nombre;
 
-    @Column(precision = 10, scale = 2)
     private BigDecimal precio;
 
     @Column(name = "cantidad_total")
@@ -21,21 +22,19 @@ public class TipoEntrada {
 
     private String estado;
 
+    private String etapa;
+
+    @Column(name = "fecha_inicio")
+    private LocalDate fechaInicio;
+
+    @Column(name = "fecha_fin")
+    private LocalDate fechaFin;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "zona_id", nullable = false)
     private Zona zona;
 
     public TipoEntrada() {
-    }
-
-    public TipoEntrada(Long id, String nombre, BigDecimal precio,
-                       Long cantidadTotal, String estado, Zona zona) {
-        this.id = id;
-        this.nombre = nombre;
-        this.precio = precio;
-        this.cantidadTotal = cantidadTotal;
-        this.estado = estado;
-        this.zona = zona;
     }
 
     public Long getId() {
@@ -76,6 +75,30 @@ public class TipoEntrada {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public String getEtapa() {
+        return etapa;
+    }
+
+    public void setEtapa(String etapa) {
+        this.etapa = etapa;
+    }
+
+    public LocalDate getFechaInicio() {
+        return fechaInicio;
+    }
+
+    public void setFechaInicio(LocalDate fechaInicio) {
+        this.fechaInicio = fechaInicio;
+    }
+
+    public LocalDate getFechaFin() {
+        return fechaFin;
+    }
+
+    public void setFechaFin(LocalDate fechaFin) {
+        this.fechaFin = fechaFin;
     }
 
     public Zona getZona() {
