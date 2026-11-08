@@ -1,4 +1,3 @@
-
 package com.example.Styket.service;
 
 import com.example.Styket.entity.Usuario;
@@ -82,14 +81,14 @@ public class usuarioService {
     }
 
     public Optional<Usuario> login(String correo, String password) {
-        if (correo == null || password == null) {
-            return Optional.empty();
-        }
-
-        return usuarioRepository.findByCorreo(correo.trim())
-                .filter(usuario -> usuario.getPassword() != null
-                        && passwordEncoder.matches(
-                                password,
-                                usuario.getPassword()));
+    if (correo == null || password == null) {
+        return Optional.empty();
     }
+
+    return usuarioRepository.findByCorreoIgnoreCase(correo.trim())
+            .filter(usuario -> usuario.getPassword() != null
+                    && passwordEncoder.matches(
+                            password,
+                            usuario.getPassword()));
+}
 }
