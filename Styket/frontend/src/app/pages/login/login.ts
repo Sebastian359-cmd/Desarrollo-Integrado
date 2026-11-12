@@ -75,15 +75,12 @@ export class Login {
         next: (respuesta) => {
           const usuario = respuesta.usuario;
 
-          // Guardar el token JWT para las peticiones protegidas
           localStorage.setItem('token', respuesta.token);
 
-          // Guardar los datos públicos del usuario
           localStorage.setItem('usuario', JSON.stringify(usuario));
 
           this.ingresando = false;
 
-          // Redirigir según el rol recibido del backend
           if (usuario.rol?.trim().toUpperCase() === 'ADMIN') {
             this.router.navigate(['/admin']);
           } else {
