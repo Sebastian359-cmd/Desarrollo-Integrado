@@ -159,6 +159,19 @@ h2 {
 }
 
 
+
+.error {
+  display: block;
+  color: #e53935;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.error-general {
+  text-align: center;
+  margin-top: 12px;
+}
+
 .btn-ingresar {
   background: linear-gradient(135deg, #F030A0, #8040E0, #4060F0);
   color: white;

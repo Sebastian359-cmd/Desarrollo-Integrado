@@ -14,12 +14,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     (ruta.endsWith('/api/eventos') ||
       ruta.includes('/api/eventos/'));
 
-  // Estas peticiones públicas no necesitan enviar un token.
   if (esLogin || esRegistro || esConsultaPublicaEventos) {
     return next(req);
   }
 
-  // Las demás peticiones envían el token si existe.
   const token = localStorage.getItem('token');
 
   if (token) {
