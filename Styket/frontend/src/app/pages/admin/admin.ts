@@ -1,11 +1,14 @@
-
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { Evento } from '../../models/evento.model';
 import { Usuario } from '../../models/usuario.model';
 import { EventoService } from '../../services/evento.service';
 import { UsuarioService } from '../../services/usuario.service';
+import { ZonaService } from '../../services/zona.service';
+import { TipoEntradaService } from '../../services/tipoEntrada.service';
 
 interface EventoFormulario {
   nombreEvento: string;
@@ -35,6 +38,20 @@ interface ErroresReprogramar {
   general?: string;
 }
 
+interface EtapaVenta {
+  nombre: 'Preventa' | 'Regular' | 'Última etapa';
+  fechaInicio: string;
+  fechaFin: string;
+}
+
+interface ZonaFormulario {
+  id?: number;
+  nombre: string;
+  capacidad: number | null;
+  precios: (number | null)[];
+  tipoIds: (number | undefined)[];
+}
+
 const FORMULARIO_VACIO: EventoFormulario = {
   nombreEvento: '',
   fechaInicio: '',
@@ -45,6 +62,8 @@ const FORMULARIO_VACIO: EventoFormulario = {
   imagen: '',
   descripcion: '',
 };
+
+const NOMBRES_ETAPAS: EtapaVenta['nombre'][] = ['Preventa', 'Regular', 'Última etapa'];
 
 @Component({
   imports: [FormsModule],
@@ -63,14 +82,12 @@ export class Admin implements OnInit {
   mostrarLogo = true;
   correoAdmin = 'admin@Styket.com';
 
-  // Eventos
   eventos: Evento[] = [];
   cargando = false;
   error: string | null = null;
   busquedaTexto = '';
   filtroTipo = 'todos';
 
-  // Usuarios
   usuarios: Usuario[] = [];
   cargandoUsuarios = false;
   busquedaUsuario = '';
@@ -81,26 +98,37 @@ export class Admin implements OnInit {
   seccionActiva: 'eventos' | 'usuarios' = 'eventos';
   private temporizadorMensaje: ReturnType<typeof setTimeout> | null = null;
 
-  mostrarFormulario = false;
+  vista: 'lista' | 'crear' = 'lista';
+  pasoActual = 1;
   modoFormulario: 'crear' | 'editar' = 'crear';
   eventoSeleccionado: Evento | null = null;
   formEvento: EventoFormulario = { ...FORMULARIO_VACIO };
   erroresForm: ErroresFormulario = {};
+  etapas: EtapaVenta[] = this.etapasVacias();
+  zonasForm: ZonaFormulario[] = [this.zonaVacia()];
+  zonasEliminadas: ZonaFormulario[] = [];
+  errorPaso2: string | null = null;
+  errorCreacion: string | null = null;
+  cargandoDetalle = false;
   guardando = false;
-
-  mostrarConfirmarEliminar = false;
-  eventoAEliminar: Evento | null = null;
-  eliminando = false;
-  errorEliminar: string | null = null;
+  imagenRota = false;
+  mostrarAlertaCapacidad = false;
 
   mostrarReprogramar = false;
   formReprogramar = { fechaInicio: '', fechaFin: '' };
   erroresReprogramar: ErroresReprogramar = {};
   reprogramando = false;
 
+  mostrarConfirmarEliminar = false;
+  eventoAEliminar: Evento | null = null;
+  eliminando = false;
+  errorEliminar: string | null = null;
+
   constructor(
     private eventoService: EventoService,
     private usuarioService: UsuarioService,
+    private zonaService: ZonaService,
+    private tipoEntradaService: TipoEntradaService,
     private cdr: ChangeDetectorRef,
     private router: Router
   ) { }
@@ -110,12 +138,19 @@ export class Admin implements OnInit {
     this.cargarUsuarios();
   }
 
+  private etapasVacias(): EtapaVenta[] {
+    return NOMBRES_ETAPAS.map((nombre) => ({ nombre, fechaInicio: '', fechaFin: '' }));
+  }
+
+  private zonaVacia(): ZonaFormulario {
+    return { nombre: '', capacidad: null, precios: [null, null, null], tipoIds: [undefined, undefined, undefined] };
+  }
+
   // ── EVENTOS ──
 
   cargarEventos(): void {
     this.cargando = true;
     this.error = null;
-
     this.eventoService.listar().subscribe({
       next: (eventos) => {
         this.eventos = eventos ?? [];
@@ -140,7 +175,7 @@ export class Admin implements OnInit {
   }
 
   get tiposDisponibles(): string[] {
-    const tipos = this.eventos.map((evento) => evento.tipoEvento).filter((tipo): tipo is string => !!tipo);
+    const tipos = this.eventos.map((e) => e.tipoEvento).filter((t): t is string => !!t);
     return Array.from(new Set(tipos)).sort();
   }
 
@@ -157,7 +192,7 @@ export class Admin implements OnInit {
       error: () => {
         this.cargandoUsuarios = false;
         this.cdr.markForCheck();
-      }
+      },
     });
   }
 
@@ -167,15 +202,8 @@ export class Admin implements OnInit {
 
     const normalizarRol = (valor: string): string => {
       const rol = valor.trim().toLowerCase();
-
-      if (['admin', 'administrador'].includes(rol)) {
-        return 'admin';
-      }
-
-      if (['cliente', 'user'].includes(rol)) {
-        return 'cliente';
-      }
-
+      if (['admin', 'administrador'].includes(rol)) return 'admin';
+      if (['cliente', 'user'].includes(rol)) return 'cliente';
       return rol;
     };
 
@@ -183,16 +211,8 @@ export class Admin implements OnInit {
       const nombre = (u.nombre ?? '').trim().toLowerCase();
       const correo = (u.correo ?? '').trim().toLowerCase();
       const rol = normalizarRol(u.rol ?? '');
-
-      const coincideTexto =
-        !texto ||
-        nombre.includes(texto) ||
-        correo.includes(texto);
-
-      const coincideRol =
-        rolFiltro === 'todos' ||
-        rol === normalizarRol(rolFiltro);
-
+      const coincideTexto = !texto || nombre.includes(texto) || correo.includes(texto);
+      const coincideRol = rolFiltro === 'todos' || rol === normalizarRol(rolFiltro);
       return coincideTexto && coincideRol;
     });
   }
@@ -205,25 +225,15 @@ export class Admin implements OnInit {
         this.cargarUsuarios();
         this.cdr.markForCheck();
       },
-      error: () => {
-        this.cdr.markForCheck();
-      }
+      error: () => this.cdr.markForCheck(),
     });
   }
 
-  // ── SIDEBAR ──
+  // ── UTILIDADES ──
 
-  alternarSidebar(): void {
-    this.sidebarAbierta = !this.sidebarAbierta;
-  }
-
-  cerrarSidebar(): void {
-    this.sidebarAbierta = false;
-  }
-
-  onLogoError(): void {
-    this.mostrarLogo = false;
-  }
+  alternarSidebar(): void { this.sidebarAbierta = !this.sidebarAbierta; }
+  cerrarSidebar(): void { this.sidebarAbierta = false; }
+  onLogoError(): void { this.mostrarLogo = false; }
 
   ocultarImagenTarjeta(evento: Event): void {
     (evento.target as HTMLImageElement).style.display = 'none';
@@ -237,7 +247,7 @@ export class Admin implements OnInit {
   formatearFecha(fecha: string | undefined): string {
     if (!fecha) return '—';
     const partes = fecha.slice(0, 10).split('-').map(Number);
-    if (partes.length !== 3 || partes.some((parte) => Number.isNaN(parte))) return fecha;
+    if (partes.length !== 3 || partes.some((p) => Number.isNaN(p))) return fecha;
     const fechaUtc = new Date(Date.UTC(partes[0], partes[1] - 1, partes[2]));
     return fechaUtc.toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   }
@@ -260,15 +270,29 @@ export class Admin implements OnInit {
     }
   }
 
+  // ── ASISTENTE: ABRIR / CERRAR ──
+
+  private reiniciarAsistente(): void {
+    this.erroresForm = {};
+    this.etapas = this.etapasVacias();
+    this.zonasForm = [this.zonaVacia()];
+    this.zonasEliminadas = [];
+    this.errorPaso2 = null;
+    this.errorCreacion = null;
+    this.imagenRota = false;
+    this.mostrarAlertaCapacidad = false;
+    this.pasoActual = 1;
+  }
+
   abrirCrear(): void {
     this.modoFormulario = 'crear';
     this.eventoSeleccionado = null;
     this.formEvento = { ...FORMULARIO_VACIO };
-    this.erroresForm = {};
-    this.mostrarFormulario = true;
+    this.reiniciarAsistente();
+    this.vista = 'crear';
   }
 
-  abrirEditar(evento: Evento): void {
+  async abrirEditar(evento: Evento): Promise<void> {
     this.modoFormulario = 'editar';
     this.eventoSeleccionado = evento;
     this.formEvento = {
@@ -281,35 +305,112 @@ export class Admin implements OnInit {
       imagen: evento.imagen ?? '',
       descripcion: evento.descripcion ?? '',
     };
-    this.erroresForm = {};
-    this.mostrarFormulario = true;
+    this.reiniciarAsistente();
+    this.vista = 'crear';
+    this.cargandoDetalle = true;
+    this.cdr.detectChanges();
+
+    try {
+      const zonas = await firstValueFrom(this.zonaService.listarPorEvento(evento.id!));
+      const zonasCargadas: ZonaFormulario[] = [];
+
+      for (const zona of zonas ?? []) {
+        const tipos = await firstValueFrom(this.tipoEntradaService.listarPorZona(zona.id!));
+        const fila: ZonaFormulario = {
+          id: zona.id,
+          nombre: zona.nombre,
+          capacidad: zona.capacidad,
+          precios: [null, null, null],
+          tipoIds: [undefined, undefined, undefined],
+        };
+
+        NOMBRES_ETAPAS.forEach((nombreEtapa, i) => {
+          const tipo = (tipos ?? []).find((t) => t.etapa === nombreEtapa);
+          if (!tipo) return;
+          fila.precios[i] = tipo.precio;
+          fila.tipoIds[i] = tipo.id;
+          if (!this.etapas[i].fechaInicio) {
+            this.etapas[i].fechaInicio = tipo.fechaInicio?.slice(0, 10) ?? '';
+            this.etapas[i].fechaFin = tipo.fechaFin?.slice(0, 10) ?? '';
+          }
+        });
+
+        zonasCargadas.push(fila);
+      }
+
+      if (zonasCargadas.length > 0) this.zonasForm = zonasCargadas;
+    } catch (error) {
+      console.error('Error al cargar zonas y entradas:', error);
+      this.errorCreacion = 'No se pudieron cargar las zonas y entradas de este evento.';
+    }
+
+    this.cargandoDetalle = false;
+    this.cdr.detectChanges();
   }
 
-  cerrarFormulario(): void {
-    this.mostrarFormulario = false;
+  cancelarCreacion(): void {
+    this.vista = 'lista';
+    this.pasoActual = 1;
     this.eventoSeleccionado = null;
+    this.cargarEventos();
   }
+
+  // ── ASISTENTE: ZONAS Y RESUMEN ──
+
+  get capacidadAsignada(): number {
+    return this.zonasForm.reduce((suma, z) => suma + (Number(z.capacidad) || 0), 0);
+  }
+
+  get diferenciaAforo(): number {
+    return (this.formEvento.aforo ?? 0) - this.capacidadAsignada;
+  }
+
+  get capacidadCorrecta(): boolean {
+    return (this.formEvento.aforo ?? 0) > 0 && this.diferenciaAforo === 0;
+  }
+
+  get capacidadExcedida(): boolean {
+    return this.capacidadAsignada > (this.formEvento.aforo ?? 0);
+  }
+
+  get mensajeCapacidad(): string {
+    const aforo = this.formEvento.aforo ?? 0;
+    return `Las zonas suman ${this.capacidadAsignada} y el aforo es ${aforo}. Te pasaste por ${-this.diferenciaAforo}.`;
+  }
+
+  cerrarAlertaCapacidad(): void {
+    this.mostrarAlertaCapacidad = false;
+  }
+
+  irAlAforo(): void {
+    this.mostrarAlertaCapacidad = false;
+    this.pasoActual = 1;
+  }
+
+  agregarZona(): void {
+    this.zonasForm.push(this.zonaVacia());
+  }
+
+  quitarZona(indice: number): void {
+    if (this.zonasForm.length === 1) return;
+    const [quitada] = this.zonasForm.splice(indice, 1);
+    if (quitada.id) this.zonasEliminadas.push(quitada);
+  }
+
+  // ── ASISTENTE: VALIDACIÓN Y PASOS ──
 
   private validarFormulario(): boolean {
     const errores: ErroresFormulario = {};
 
-    if (!this.formEvento.nombreEvento.trim()) {
-      errores.nombreEvento = 'El nombre del evento es obligatorio';
-    }
-    if (!this.formEvento.fechaInicio) {
-      errores.fechaInicio = 'La fecha de inicio es obligatoria';
-    }
+    if (!this.formEvento.nombreEvento.trim()) errores.nombreEvento = 'El nombre del evento es obligatorio';
+    if (!this.formEvento.fechaInicio) errores.fechaInicio = 'La fecha de inicio es obligatoria';
     if (!this.formEvento.fechaFin) {
       errores.fechaFin = 'La fecha de fin es obligatoria';
     } else if (this.formEvento.fechaInicio && this.formEvento.fechaFin <= this.formEvento.fechaInicio) {
       errores.fechaFin = 'La fecha de fin debe ser posterior a la fecha de inicio';
     }
-    if (!this.formEvento.lugar.trim()) {
-      errores.lugar = 'El lugar es obligatorio';
-    }
-    if (!this.formEvento.tipoEvento.trim()) {
-      errores.tipoEvento = 'El tipo de evento es obligatorio';
-    }
+    if (!this.formEvento.lugar.trim()) errores.lugar = 'El lugar es obligatorio';
+    if (!this.formEvento.tipoEvento.trim()) errores.tipoEvento = 'El tipo de evento es obligatorio';
     if (this.formEvento.aforo === null || this.formEvento.aforo === undefined) {
       errores.aforo = 'El aforo es obligatorio';
     } else if (!Number.isInteger(this.formEvento.aforo) || this.formEvento.aforo <= 0) {
@@ -323,10 +424,62 @@ export class Admin implements OnInit {
     return Object.keys(errores).length === 0;
   }
 
-  guardarEvento(): void {
-    if (!this.validarFormulario()) return;
+  private validarPaso2(): boolean {
+    this.errorPaso2 = null;
+
+    for (const etapa of this.etapas) {
+      if (!etapa.fechaInicio || !etapa.fechaFin) {
+        this.errorPaso2 = `Completa las fechas de la etapa "${etapa.nombre}".`;
+        return false;
+      }
+      if (etapa.fechaFin < etapa.fechaInicio) {
+        this.errorPaso2 = `En "${etapa.nombre}" la fecha final no puede ser anterior a la inicial.`;
+        return false;
+      }
+    }
+
+    for (const zona of this.zonasForm) {
+      if (!zona.nombre.trim()) {
+        this.errorPaso2 = 'Todas las zonas deben tener nombre.';
+        return false;
+      }
+      if (!zona.capacidad || zona.capacidad <= 0) {
+        this.errorPaso2 = `La zona "${zona.nombre}" necesita una capacidad mayor a cero.`;
+        return false;
+      }
+      if (zona.precios.some((p) => p === null || p < 0)) {
+        this.errorPaso2 = `Completa los precios de la zona "${zona.nombre}".`;
+        return false;
+      }
+    }
+
+    if (this.capacidadExcedida) {
+      this.mostrarAlertaCapacidad = true;
+      return false;
+    }
+
+    return true;
+  }
+
+  siguientePaso(): void {
+    if (this.pasoActual === 1 && !this.validarFormulario()) return;
+    if (this.pasoActual === 2 && !this.validarPaso2()) return;
+    if (this.pasoActual < 3) this.pasoActual++;
+  }
+
+  anteriorPaso(): void {
+    if (this.pasoActual > 1) this.pasoActual--;
+  }
+
+  // ── ASISTENTE: GUARDAR ──
+
+  async guardarEventoCompleto(): Promise<void> {
+    if (this.guardando) return;
+    if (!this.validarFormulario() || !this.validarPaso2()) return;
 
     this.guardando = true;
+    this.errorCreacion = null;
+    const esCreacion = this.modoFormulario === 'crear';
 
     const payload: Evento = {
       nombreEvento: this.formEvento.nombreEvento.trim(),
@@ -339,39 +492,85 @@ export class Admin implements OnInit {
       descripcion: this.formEvento.descripcion.trim() || undefined,
     };
 
-    const peticion =
-      this.modoFormulario === 'crear'
-        ? this.eventoService.crear(payload)
-        : this.eventoService.actualizar(this.eventoSeleccionado!.id!, payload);
+    try {
+      let eventoId: number;
+      if (esCreacion) {
+        const creado = await firstValueFrom(this.eventoService.crear(payload));
+        eventoId = creado.id!;
+        // Si algo falla más abajo, el reintento actualiza este evento en vez de crear otro.
+        this.modoFormulario = 'editar';
+        this.eventoSeleccionado = creado;
+      } else {
+        eventoId = this.eventoSeleccionado!.id!;
+        await firstValueFrom(this.eventoService.actualizar(eventoId, payload));
+      }
 
-    peticion.subscribe({
-  next: () => {
-    this.guardando = false;
+      while (this.zonasEliminadas.length > 0) {
+        const zona = this.zonasEliminadas[0];
+        for (const tipoId of zona.tipoIds) {
+          if (tipoId) await firstValueFrom(this.tipoEntradaService.eliminar(tipoId));
+        }
+        zona.tipoIds = [];
+        await firstValueFrom(this.zonaService.eliminar(zona.id!));
+        this.zonasEliminadas.shift();
+      }
 
-    this.mostrarFormulario = false;
+      for (const zona of this.zonasForm) {
+        const datosZona = {
+          nombre: zona.nombre.trim(),
+          capacidad: Number(zona.capacidad),
+          evento: { id: eventoId },
+        };
 
-    this.mostrarMensajeExito(
-      this.modoFormulario === 'crear'
-        ? 'Evento creado correctamente'
-        : 'Evento actualizado correctamente'
-    );
+        const zonaGuardada = zona.id
+          ? await firstValueFrom(this.zonaService.actualizar(zona.id, { ...datosZona, id: zona.id }))
+          : await firstValueFrom(this.zonaService.crear(datosZona));
+        zona.id = zonaGuardada.id;
 
-    this.cdr.detectChanges();
-    this.cargarEventos();
-  },
-  error: (error) => {
-    console.error('Error al guardar el evento:', error);
+        for (let i = 0; i < this.etapas.length; i++) {
+          const etapa = this.etapas[i];
+          const datosTipo = {
+            nombre: `${zona.nombre.trim()} - ${etapa.nombre}`,
+            precio: Number(zona.precios[i]),
+            cantidadTotal: Number(zona.capacidad),
+            estado: 'ACTIVO',
+            etapa: etapa.nombre,
+            fechaInicio: etapa.fechaInicio,
+            fechaFin: etapa.fechaFin,
+            zona: { id: zonaGuardada.id! },
+          };
 
-    this.guardando = false;
-    this.erroresForm = {
-      ...this.erroresForm,
-      general: 'No se pudo guardar el evento. Intente nuevamente.',
-    };
+          const tipoId = zona.tipoIds[i];
+          const tipoGuardado = tipoId
+            ? await firstValueFrom(this.tipoEntradaService.actualizar(tipoId, { ...datosTipo, id: tipoId }))
+            : await firstValueFrom(this.tipoEntradaService.crear(datosTipo));
+          zona.tipoIds[i] = tipoGuardado.id;
+        }
+      }
 
-    this.cdr.detectChanges();
-  },
-});
+      this.guardando = false;
+      this.vista = 'lista';
+      this.pasoActual = 1;
+      this.eventoSeleccionado = null;
+      this.mostrarMensajeExito(esCreacion ? 'Evento creado con sus zonas y entradas' : 'Evento actualizado correctamente');
+      this.cargarEventos();
+      this.cdr.detectChanges();
+    } catch (error) {
+      console.error('Error al guardar el evento completo:', error);
+      this.guardando = false;
+
+      let mensaje = 'No se pudo completar el guardado. Revisa los datos e intenta de nuevo.';
+      if (error instanceof HttpErrorResponse) {
+        if (error.status === 0) mensaje = 'No hay conexión con el servidor. Revisa que el backend esté corriendo.';
+        else if (error.status === 403) mensaje = 'No tienes permisos para realizar esta acción.';
+        else if (typeof error.error === 'string' && error.error) mensaje = error.error;
+      }
+      this.errorCreacion = mensaje;
+      this.cdr.detectChanges();
+    }
   }
+
+  // ── REPROGRAMAR ──
 
   abrirReprogramar(evento: Evento): void {
     this.eventoSeleccionado = evento;
@@ -391,9 +590,7 @@ export class Admin implements OnInit {
   confirmarReprogramar(): void {
     const errores: ErroresReprogramar = {};
 
-    if (!this.formReprogramar.fechaInicio) {
-      errores.fechaInicio = 'La fecha de inicio es obligatoria';
-    }
+    if (!this.formReprogramar.fechaInicio) errores.fechaInicio = 'La fecha de inicio es obligatoria';
     if (!this.formReprogramar.fechaFin) {
       errores.fechaFin = 'La fecha de fin es obligatoria';
     } else if (this.formReprogramar.fechaInicio && this.formReprogramar.fechaFin <= this.formReprogramar.fechaInicio) {
@@ -420,7 +617,7 @@ export class Admin implements OnInit {
         this.mostrarReprogramar = false;
         this.mostrarMensajeExito('Evento reprogramado correctamente');
         this.cargarEventos();
-        this.cdr.detectChanges()
+        this.cdr.detectChanges();
       },
       error: () => {
         this.reprogramando = false;
@@ -428,10 +625,12 @@ export class Admin implements OnInit {
           ...this.erroresReprogramar,
           general: 'No se pudo reprogramar el evento. Intente nuevamente.',
         };
-        this.cdr.detectChanges()
+        this.cdr.detectChanges();
       },
     });
   }
+
+  // ── ELIMINAR ──
 
   solicitarEliminar(evento: Evento): void {
     this.eventoAEliminar = evento;
@@ -444,37 +643,31 @@ export class Admin implements OnInit {
     this.eventoAEliminar = null;
   }
 
+  confirmarEliminar(): void {
+    const evento = this.eventoAEliminar;
+    if (!evento?.id || this.eliminando) return;
 
-confirmarEliminar(): void {
-  const evento = this.eventoAEliminar;
-  if (!evento?.id || this.eliminando) return;
+    this.eliminando = true;
+    this.errorEliminar = null;
+    this.cdr.detectChanges();
 
-  this.eliminando = true;
-  this.errorEliminar = null;
-  this.cdr.detectChanges();
-
-  this.eventoService.eliminar(evento.id).subscribe({
-    next: () => {
-      this.eliminando = false;
-      this.mostrarConfirmarEliminar = false;
-      this.eventoAEliminar = null;
-
-      this.mostrarMensajeExito('Evento eliminado correctamente');
-      this.cdr.detectChanges();
-
-      this.cargarEventos();
-    },
-    error: (error) => {
-      console.error('Error al eliminar el evento:', error);
-
-      this.eliminando = false;
-      this.errorEliminar =
-        'No se pudo eliminar el evento. Intente nuevamente.';
-
-      this.cdr.detectChanges();
-    },
-  });
-}
+    this.eventoService.eliminar(evento.id).subscribe({
+      next: () => {
+        this.eliminando = false;
+        this.mostrarConfirmarEliminar = false;
+        this.eventoAEliminar = null;
+        this.mostrarMensajeExito('Evento eliminado correctamente');
+        this.cdr.detectChanges();
+        this.cargarEventos();
+      },
+      error: (error) => {
+        console.error('Error al eliminar el evento:', error);
+        this.eliminando = false;
+        this.errorEliminar = 'No se pudo eliminar el evento. Intente nuevamente.';
+        this.cdr.detectChanges();
+      },
+    });
+  }
 
   cerrarSesion(): void {
     localStorage.removeItem('usuario');

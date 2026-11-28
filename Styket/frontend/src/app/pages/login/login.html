@@ -57,7 +57,6 @@
     <form (ngSubmit)="ingresar()">
       <div class="grupo-campo">
         <label for="correo">Correo electrónico</label>
-
         <input
           id="correo"
           type="email"
@@ -67,15 +66,12 @@
           autocomplete="email"
           required
         />
-
         @if (errorCorreo) {
           <span class="error">{{ errorCorreo }}</span>
         }
       </div>
-
       <div class="grupo-campo">
         <label for="contrasena">Contraseña</label>
-
         <input
           id="contrasena"
           type="password"
@@ -85,16 +81,13 @@
           autocomplete="current-password"
           required
         />
-
         @if (errorContrasena) {
           <span class="error">{{ errorContrasena }}</span>
         }
       </div>
-
       <button type="submit" class="btn-ingresar" [disabled]="ingresando">
         {{ ingresando ? 'Ingresando...' : 'Iniciar sesión' }}
       </button>
-
       @if (errorGeneral) {
         <span class="error error-general">
           {{ errorGeneral }}
@@ -109,4 +102,3 @@
     </p>
   </div>
 </div>
-an

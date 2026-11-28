@@ -1,4 +1,3 @@
-
 /* ===== CORRECCIÓN GENERAL DEL PANEL STYKET ===== */
 
 :host {
@@ -986,4 +985,338 @@
   .fila-formulario {
     flex-direction: column;
   }
+}
+
+/* ==========================================
+   ASISTENTE CREAR / EDITAR EVENTO
+========================================== */
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #292733;
+  border-top-color: #bd2cae;
+  border-radius: 50%;
+  animation: girar .8s linear infinite;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+.texto-modal {
+  margin: 0 0 14px;
+  color: #aaa8b8;
+  font-size: 13px;
+}
+
+.cabecera-asistente {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.cabecera-asistente h1 {
+  margin: 0;
+  color: #f7f6fa;
+  font-size: 25px;
+}
+
+.boton-volver {
+  padding: 9px 14px;
+  color: #dedce6;
+  background: #191721;
+  border: 1px solid #302e3a;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.boton-volver:hover {
+  border-color: #9845c6;
+}
+
+.barra-pasos {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.paso {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  color: #9997a8;
+  border-bottom: 2px solid #292733;
+  font-size: 13px;
+}
+
+.paso-numero {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  background: #292733;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.paso-activo,
+.paso-hecho {
+  color: #f4f4f7;
+  border-bottom-color: #8439e8;
+}
+
+.paso-activo .paso-numero,
+.paso-hecho .paso-numero {
+  background: linear-gradient(110deg, #bd2cae, #8439e8);
+}
+
+.asistente-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 20px;
+  align-items: start;
+}
+
+.asistente-principal {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.panel-asistente {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 22px;
+  background: #101018;
+  border: 1px solid #292733;
+  border-radius: 14px;
+}
+
+.titulo-panel {
+  margin: 0;
+  color: #f4f4f7;
+  font-size: 16px;
+}
+
+.panel-asistente .campo-formulario textarea {
+  resize: vertical;
+}
+
+.campo-formulario input[type="date"] {
+  color-scheme: dark;
+}
+
+.vista-previa-imagen {
+  height: 160px;
+  overflow: hidden;
+  background: #0b0b11;
+  border: 1px solid #302e3a;
+  border-radius: 10px;
+}
+
+.vista-previa-imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Etapas de venta */
+.grid-etapas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.tarjeta-etapa {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: #0b0b11;
+  border: 1px solid #302e3a;
+  border-radius: 10px;
+}
+
+.tarjeta-etapa strong {
+  font-size: 13px;
+}
+
+.tarjeta-etapa.etapa-1 { border-color: #bd2cae; }
+.tarjeta-etapa.etapa-2 { border-color: #8439e8; }
+.tarjeta-etapa.etapa-3 { border-color: #3b82f6; }
+
+.tarjeta-etapa .fila-formulario {
+  gap: 10px;
+}
+
+.tarjeta-etapa label {
+  color: #aaa8b8;
+  font-size: 12px;
+}
+
+.tarjeta-etapa input {
+  width: 100%;
+  padding: 9px;
+  color: #f4f4f7;
+  background: #101018;
+  border: 1px solid #302e3a;
+  border-radius: 7px;
+  font: inherit;
+  color-scheme: dark;
+}
+
+/* Tabla de zonas */
+.tabla-zonas {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+
+.tabla-zonas th {
+  padding: 8px 6px;
+  color: #a5a1b5;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabla-zonas td {
+  padding: 6px;
+}
+
+.tabla-zonas input {
+  width: 100%;
+  padding: 9px 10px;
+  color: #f4f4f7;
+  background: #0b0b11;
+  border: 1px solid #302e3a;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.tabla-zonas input:focus,
+.tarjeta-etapa input:focus,
+.panel-asistente .campo-formulario input:focus,
+.panel-asistente .campo-formulario textarea:focus {
+  border-color: #bc2dbb;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(188 45 187 / 12%);
+}
+
+/* Paso 3 y panel lateral */
+.resumen-bloque {
+  padding: 14px;
+  background: #0b0b11;
+  border: 1px solid #292733;
+  border-radius: 10px;
+}
+
+.resumen-bloque h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.resumen-bloque .dato-evento {
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+
+.panel-resumen {
+  gap: 10px;
+}
+
+.panel-resumen .dato-evento {
+  margin: 0;
+}
+
+.subtitulo-resumen {
+  margin: 10px 0 0;
+  color: #9997a8;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fila-resumen {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 13px;
+}
+
+.caja-capacidad {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #302e3a;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.capacidad-ok { color: #9be4bd; background: #10271d; border-color: #24553a; }
+.capacidad-mal { color: #f28d9b; background: #2a141b; border-color: #7a2d3b; }
+
+.barra-acciones-asistente {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.grupo-botones {
+  display: flex;
+  gap: 10px;
+}
+
+.boton-primario:disabled,
+.boton-secundario:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .asistente-layout { grid-template-columns: minmax(0, 1fr); }
+  .paso-nombre { font-size: 11px; }
+}
+
+@media (max-width: 600px) {
+  .cabecera-asistente { align-items: flex-start; flex-direction: column; }
+  .barra-acciones-asistente { flex-direction: column-reverse; }
+  .grupo-botones { justify-content: flex-end; }
+}
+
+/* ===== Avisos de capacidad e imagen ===== */
+.alerta-capacidad {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  color: #f28d9b;
+  background: #2a141b;
+  border: 1px solid #7a2d3b;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.vista-previa-imagen {
+  display: grid;
+  place-items: center;
+}
+
+.imagen-error {
+  padding: 16px;
+  color: #f28d9b;
+  text-align: center;
+  font-size: 12px;
 }
