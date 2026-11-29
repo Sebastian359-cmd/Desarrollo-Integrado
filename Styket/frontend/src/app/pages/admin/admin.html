@@ -1015,75 +1015,6 @@
         }
       </section>
     }
-    @if (seccionActiva === 'pagos') {
-      <header class="cabecera-admin">
-        <div>
-          <h1>Gestión de Pagos</h1>
-          <p class="contador-eventos">{{ pagosFiltrados.length }} pagos registrados</p>
-        </div>
-      </header>
-
-      <section class="panel-usuarios">
-        <div class="herramientas-usuarios">
-          <label class="busqueda-usuarios">
-            <input
-              type="text"
-              placeholder="Buscar comprador o referencia..."
-              [(ngModel)]="busquedaPago"
-            />
-          </label>
-
-          <select class="filtro-usuarios" [(ngModel)]="filtroEstadoPago">
-            <option value="todos">Todos los estados</option>
-            <option value="PENDIENTE">Pendientes</option>
-            <option value="APROBADO">Aprobados</option>
-            <option value="RECHAZADO">Rechazados</option>
-          </select>
-        </div>
-
-        @if (cargandoPagos) {
-          <div class="estado-panel">
-            <div class="spinner"></div>
-            <p>Cargando pagos...</p>
-          </div>
-        } @else if (pagosFiltrados.length === 0) {
-          <div class="estado-panel">
-            <p>No hay pagos para mostrar.</p>
-          </div>
-        } @else {
-          <div class="tabla-usuarios-contenedor">
-            <table class="tabla-usuarios">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Compra</th>
-                  <th>Comprador</th>
-                  <th>Método</th>
-                  <th>Monto</th>
-                  <th>Referencia</th>
-                  <th>Fecha de pago</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (pago of pagosFiltrados; track pago.id) {
-                  <tr>
-                    <td>{{ pago.id }}</td>
-                    <td>{{ pago.compraId }}</td>
-                    <td>{{ pago.comprador }}</td>
-                    <td>{{ pago.metodoPago }}</td>
-                    <td>S/ {{ pago.monto }}</td>
-                    <td>{{ pago.referenciaPago }}</td>
-                    <td>{{ pago.fechaPago || 'Pendiente' }}</td>
-                    <td>{{ pago.estado }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      </section>
-    }
     @if (seccionActiva === 'entradas') {
       <header class="cabecera-admin">
         <div>
@@ -1138,7 +1069,11 @@
                 @for (entrada of entradasFiltradas; track entrada.id) {
                   <tr>
                     <td>{{ entrada.id }}</td>
-                    <td>{{ entrada.codigoQr }}</td>
+                    <td>
+                      <div class="qr-entrada">
+                        <app-qr-code [valor]="entrada.codigoQr"></app-qr-code>
+                      </div>
+                    </td>
                     <td>{{ entrada.evento }}</td>
                     <td>{{ entrada.comprador }}</td>
                     <td>{{ entrada.tipoEntrada }}</td>

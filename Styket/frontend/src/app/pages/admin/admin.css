@@ -1352,3 +1352,18 @@
   pointer-events: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
+
+.qr-entrada {
+  width: 55px;
+  height: 55px;
+  padding: 3px;
+  background: #fff;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.qr-entrada app-qr-code {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

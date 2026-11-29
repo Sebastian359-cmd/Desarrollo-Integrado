@@ -10,6 +10,7 @@ import { UsuarioService } from '../../services/usuario.service';
 import { ZonaService } from '../../services/zona.service';
 import { TipoEntradaService } from '../../services/tipoEntrada.service';
 import { Dashboard } from './dashboard/dashboard';
+import { QrCode } from '../../shared/qr-code/qr-code';
 import {
   AdminVentasService,
   CompraAdmin,
@@ -79,7 +80,7 @@ const NOMBRES_ETAPAS = [
 ] as const;
 
 @Component({
-  imports: [FormsModule, Dashboard],
+  imports: [FormsModule, Dashboard, QrCode],
   selector: 'app-admin',
   styleUrl: './admin.css',
   templateUrl: './admin.html',
