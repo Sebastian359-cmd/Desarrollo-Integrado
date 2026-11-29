@@ -40,6 +40,7 @@ interface ErroresReprogramar {
 }
 
 interface EtapaVenta {
+  codigo: 'PREVENTA' | 'REGULAR' | 'ULTIMA_ETAPA';
   nombre: 'Preventa' | 'Regular' | 'Última etapa';
   fechaInicio: string;
   fechaFin: string;
@@ -64,7 +65,11 @@ const FORMULARIO_VACIO: EventoFormulario = {
   descripcion: '',
 };
 
-const NOMBRES_ETAPAS: EtapaVenta['nombre'][] = ['Preventa', 'Regular', 'Última etapa'];
+const NOMBRES_ETAPAS = [
+  { codigo: 'PREVENTA', nombre: 'Preventa' },
+  { codigo: 'REGULAR', nombre: 'Regular' },
+  { codigo: 'ULTIMA_ETAPA', nombre: 'Última etapa' },
+] as const;
 
 @Component({
   imports: [FormsModule, Dashboard],
@@ -74,9 +79,18 @@ const NOMBRES_ETAPAS: EtapaVenta['nombre'][] = ['Preventa', 'Regular', 'Última 
 })
 export class Admin implements OnInit {
   readonly tiposEvento = [
-    'Concierto', 'Teatro', 'Festival', 'Circo', 'Danza',
-    'Cine', 'Comedia', 'Feria', 'Exposición', 'Deportivo',
-    'Conferencia', 'Convención',
+    'Concierto',
+    'Teatro',
+    'Festival',
+    'Circo',
+    'Danza',
+    'Cine',
+    'Comedia',
+    'Feria',
+    'Exposición',
+    'Deportivo',
+    'Conferencia',
+    'Convención',
   ];
 
   logoUrl = '/Styket_Logo.PNG';
@@ -131,8 +145,8 @@ export class Admin implements OnInit {
     private zonaService: ZonaService,
     private tipoEntradaService: TipoEntradaService,
     private cdr: ChangeDetectorRef,
-    private router: Router
-  ) { }
+    private router: Router,
+  ) {}
 
   ngOnInit(): void {
     this.cargarEventos();
@@ -140,11 +154,21 @@ export class Admin implements OnInit {
   }
 
   private etapasVacias(): EtapaVenta[] {
-    return NOMBRES_ETAPAS.map((nombre) => ({ nombre, fechaInicio: '', fechaFin: '' }));
+    return NOMBRES_ETAPAS.map((etapa) => ({
+      codigo: etapa.codigo,
+      nombre: etapa.nombre,
+      fechaInicio: '',
+      fechaFin: '',
+    }));
   }
 
   private zonaVacia(): ZonaFormulario {
-    return { nombre: '', capacidad: null, precios: [null, null, null], tipoIds: [undefined, undefined, undefined] };
+    return {
+      nombre: '',
+      capacidad: null,
+      precios: [null, null, null],
+      tipoIds: [undefined, undefined, undefined],
+    };
   }
 
   // ── EVENTOS ──
@@ -159,7 +183,8 @@ export class Admin implements OnInit {
         this.cdr.markForCheck();
       },
       error: () => {
-        this.error = 'No se pudieron cargar los eventos. Verifique que el servidor esté disponible.';
+        this.error =
+          'No se pudieron cargar los eventos. Verifique que el servidor esté disponible.';
         this.cargando = false;
         this.cdr.markForCheck();
       },
@@ -232,9 +257,15 @@ export class Admin implements OnInit {
 
   // ── UTILIDADES ──
 
-  alternarSidebar(): void { this.sidebarAbierta = !this.sidebarAbierta; }
-  cerrarSidebar(): void { this.sidebarAbierta = false; }
-  onLogoError(): void { this.mostrarLogo = false; }
+  alternarSidebar(): void {
+    this.sidebarAbierta = !this.sidebarAbierta;
+  }
+  cerrarSidebar(): void {
+    this.sidebarAbierta = false;
+  }
+  onLogoError(): void {
+    this.mostrarLogo = false;
+  }
 
   ocultarImagenTarjeta(evento: Event): void {
     (evento.target as HTMLImageElement).style.display = 'none';
@@ -250,7 +281,12 @@ export class Admin implements OnInit {
     const partes = fecha.slice(0, 10).split('-').map(Number);
     if (partes.length !== 3 || partes.some((p) => Number.isNaN(p))) return fecha;
     const fechaUtc = new Date(Date.UTC(partes[0], partes[1] - 1, partes[2]));
-    return fechaUtc.toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    return fechaUtc.toLocaleDateString('es-PE', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
   }
 
   private mostrarMensajeExito(mensaje: string): void {
@@ -325,13 +361,17 @@ export class Admin implements OnInit {
           tipoIds: [undefined, undefined, undefined],
         };
 
-        NOMBRES_ETAPAS.forEach((nombreEtapa, i) => {
-          const tipo = (tipos ?? []).find((t) => t.etapa === nombreEtapa);
+        NOMBRES_ETAPAS.forEach((etapa, i) => {
+          const tipo = (tipos ?? []).find((t) => t.etapa === etapa.codigo);
+
           if (!tipo) return;
+
           fila.precios[i] = tipo.precio;
           fila.tipoIds[i] = tipo.id;
+
           if (!this.etapas[i].fechaInicio) {
             this.etapas[i].fechaInicio = tipo.fechaInicio?.slice(0, 10) ?? '';
+
             this.etapas[i].fechaFin = tipo.fechaFin?.slice(0, 10) ?? '';
           }
         });
@@ -403,11 +443,15 @@ export class Admin implements OnInit {
   private validarFormulario(): boolean {
     const errores: ErroresFormulario = {};
 
-    if (!this.formEvento.nombreEvento.trim()) errores.nombreEvento = 'El nombre del evento es obligatorio';
+    if (!this.formEvento.nombreEvento.trim())
+      errores.nombreEvento = 'El nombre del evento es obligatorio';
     if (!this.formEvento.fechaInicio) errores.fechaInicio = 'La fecha de inicio es obligatoria';
     if (!this.formEvento.fechaFin) {
       errores.fechaFin = 'La fecha de fin es obligatoria';
-    } else if (this.formEvento.fechaInicio && this.formEvento.fechaFin <= this.formEvento.fechaInicio) {
+    } else if (
+      this.formEvento.fechaInicio &&
+      this.formEvento.fechaFin <= this.formEvento.fechaInicio
+    ) {
       errores.fechaFin = 'La fecha de fin debe ser posterior a la fecha de inicio';
     }
     if (!this.formEvento.lugar.trim()) errores.lugar = 'El lugar es obligatorio';
@@ -524,7 +568,9 @@ export class Admin implements OnInit {
         };
 
         const zonaGuardada = zona.id
-          ? await firstValueFrom(this.zonaService.actualizar(zona.id, { ...datosZona, id: zona.id }))
+          ? await firstValueFrom(
+              this.zonaService.actualizar(zona.id, { ...datosZona, id: zona.id }),
+            )
           : await firstValueFrom(this.zonaService.crear(datosZona));
         zona.id = zonaGuardada.id;
 
@@ -535,7 +581,7 @@ export class Admin implements OnInit {
             precio: Number(zona.precios[i]),
             cantidadTotal: Number(zona.capacidad),
             estado: 'ACTIVO',
-            etapa: etapa.nombre,
+            etapa: etapa.codigo,
             fechaInicio: etapa.fechaInicio,
             fechaFin: etapa.fechaFin,
             zona: { id: zonaGuardada.id! },
@@ -543,7 +589,9 @@ export class Admin implements OnInit {
 
           const tipoId = zona.tipoIds[i];
           const tipoGuardado = tipoId
-            ? await firstValueFrom(this.tipoEntradaService.actualizar(tipoId, { ...datosTipo, id: tipoId }))
+            ? await firstValueFrom(
+                this.tipoEntradaService.actualizar(tipoId, { ...datosTipo, id: tipoId }),
+              )
             : await firstValueFrom(this.tipoEntradaService.crear(datosTipo));
           zona.tipoIds[i] = tipoGuardado.id;
         }
@@ -553,7 +601,9 @@ export class Admin implements OnInit {
       this.vista = 'lista';
       this.pasoActual = 1;
       this.eventoSeleccionado = null;
-      this.mostrarMensajeExito(esCreacion ? 'Evento creado con sus zonas y entradas' : 'Evento actualizado correctamente');
+      this.mostrarMensajeExito(
+        esCreacion ? 'Evento creado con sus zonas y entradas' : 'Evento actualizado correctamente',
+      );
       this.cargarEventos();
       this.cdr.detectChanges();
     } catch (error) {
@@ -562,9 +612,14 @@ export class Admin implements OnInit {
 
       let mensaje = 'No se pudo completar el guardado. Revisa los datos e intenta de nuevo.';
       if (error instanceof HttpErrorResponse) {
-        if (error.status === 0) mensaje = 'No hay conexión con el servidor. Revisa que el backend esté corriendo.';
+        if (error.status === 0)
+          mensaje = 'No hay conexión con el servidor. Revisa que el backend esté corriendo.';
         else if (error.status === 403) mensaje = 'No tienes permisos para realizar esta acción.';
-        else if (typeof error.error === 'string' && error.error) mensaje = error.error;
+        else if (error.error?.message) {
+          mensaje = error.error.message;
+        } else if (typeof error.error === 'string' && error.error) {
+          mensaje = error.error;
+        }
       }
       this.errorCreacion = mensaje;
       this.cdr.detectChanges();
@@ -591,10 +646,14 @@ export class Admin implements OnInit {
   confirmarReprogramar(): void {
     const errores: ErroresReprogramar = {};
 
-    if (!this.formReprogramar.fechaInicio) errores.fechaInicio = 'La fecha de inicio es obligatoria';
+    if (!this.formReprogramar.fechaInicio)
+      errores.fechaInicio = 'La fecha de inicio es obligatoria';
     if (!this.formReprogramar.fechaFin) {
       errores.fechaFin = 'La fecha de fin es obligatoria';
-    } else if (this.formReprogramar.fechaInicio && this.formReprogramar.fechaFin <= this.formReprogramar.fechaInicio) {
+    } else if (
+      this.formReprogramar.fechaInicio &&
+      this.formReprogramar.fechaFin <= this.formReprogramar.fechaInicio
+    ) {
       errores.fechaFin = 'La fecha de fin debe ser posterior a la fecha de inicio';
     }
 
