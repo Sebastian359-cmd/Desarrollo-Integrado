@@ -1,47 +1,7 @@
-<<<<<<< HEAD
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\config\OpenApiConfig.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\config\PasswordConfig.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\config\SecurityConfig.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\CompraController.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\DetalleCompraController.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\EntradaController.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\EventoController.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\PagoController.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\TipoEntradaController.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\UsuarioController.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\ZonaController.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\dto\AuthResponse.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Compra.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\DetalleCompra.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Entrada.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Evento.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Pago.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\TipoEntrada.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Usuario.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Zona.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\CompraRepository.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\DetalleCompraRepository.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\EntradaRepository.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\EventoRepository.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\PagoRepository.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\TipoEntradaRepository.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\UsuarioRepository.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\ZonaRepository.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\CompraService.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\DetalleCompraService.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\EntradaService.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\EventoService.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\JwtService.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\PagoService.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\TipoEntradaService.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\usuarioService.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\ZonaService.java
-C:\Users\Mangel\Documents\AGOSTO 2026\DWI\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\StyketApplication.java
-=======
-<<<<<<< Updated upstream
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\config\OpenApiConfig.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\config\PasswordConfig.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\config\SecurityConfig.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\AdminVentasController.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\CompraController.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\DetalleCompraController.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\EntradaController.java
@@ -51,9 +11,13 @@ C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\jav
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\UsuarioController.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\ZonaController.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\dto\AuthResponse.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\dto\CompraAdminDTO.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\dto\EntradaAdminDTO.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\dto\PagoAdminDTO.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Compra.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\DetalleCompra.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Entrada.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\EstadoEvento.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Evento.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Pago.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\TipoEntrada.java
@@ -67,9 +31,11 @@ C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\jav
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\TipoEntradaRepository.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\UsuarioRepository.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\ZonaRepository.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\AdminVentasService.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\CompraService.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\DetalleCompraService.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\EntradaService.java
+C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\EventoEstadoScheduler.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\EventoService.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\JwtService.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\PagoService.java
@@ -77,20 +43,3 @@ C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\jav
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\usuarioService.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\ZonaService.java
 C:\Users\USER\Documents\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\StyketApplication.java
-=======
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\config\OpenApiConfig.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\config\PasswordConfig.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\config\SecurityConfig.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\EventoController.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\controller\UsuarioController.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\dto\AuthResponse.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Evento.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\entity\Usuario.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\EventoRepository.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\repository\UsuarioRepository.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\EventoService.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\JwtService.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\service\usuarioService.java
-C:\Users\sebas\OneDrive\Documentos\GitHub\DesarrolloWebIntegrado\Styket\Styket\src\main\java\com\example\Styket\StyketApplication.java
->>>>>>> Stashed changes
->>>>>>> 94efb4b4e6cd95e0f0507666468055b399abdd4a

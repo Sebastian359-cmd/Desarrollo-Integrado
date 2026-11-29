@@ -10,6 +10,12 @@ import { UsuarioService } from '../../services/usuario.service';
 import { ZonaService } from '../../services/zona.service';
 import { TipoEntradaService } from '../../services/tipoEntrada.service';
 import { Dashboard } from './dashboard/dashboard';
+import {
+  AdminVentasService,
+  CompraAdmin,
+  PagoAdmin,
+  EntradaAdmin
+} from '../../services/admin-ventas.service';
 
 interface EventoFormulario {
   nombreEvento: string;
@@ -53,6 +59,7 @@ interface ZonaFormulario {
   precios: (number | null)[];
   tipoIds: (number | undefined)[];
 }
+
 
 const FORMULARIO_VACIO: EventoFormulario = {
   nombreEvento: '',
@@ -102,6 +109,7 @@ export class Admin implements OnInit {
   error: string | null = null;
   busquedaTexto = '';
   filtroTipo = 'todos';
+  filtroEstado: 'activos' | 'finalizados' | 'cancelados' | 'todos' = 'activos';
 
   usuarios: Usuario[] = [];
   cargandoUsuarios = false;
@@ -110,7 +118,8 @@ export class Admin implements OnInit {
 
   sidebarAbierta = false;
   mensajeExito: string | null = null;
-  seccionActiva: 'dashboard' | 'eventos' | 'usuarios' = 'dashboard';
+  seccionActiva: 'dashboard' | 'eventos' | 'usuarios' | 'compras' | 'pagos' | 'entradas' =
+    'dashboard';
   private temporizadorMensaje: ReturnType<typeof setTimeout> | null = null;
 
   vista: 'lista' | 'crear' = 'lista';
@@ -140,13 +149,14 @@ export class Admin implements OnInit {
   errorEliminar: string | null = null;
 
   constructor(
-    private eventoService: EventoService,
-    private usuarioService: UsuarioService,
-    private zonaService: ZonaService,
-    private tipoEntradaService: TipoEntradaService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-  ) {}
+  private eventoService: EventoService,
+  private usuarioService: UsuarioService,
+  private zonaService: ZonaService,
+  private tipoEntradaService: TipoEntradaService,
+  private cdr: ChangeDetectorRef,
+  private router: Router,
+  private adminVentasService: AdminVentasService,
+) {}
 
   ngOnInit(): void {
     this.cargarEventos();
@@ -193,10 +203,19 @@ export class Admin implements OnInit {
 
   get eventosFiltrados(): Evento[] {
     const texto = this.busquedaTexto.trim().toLowerCase();
+
     return this.eventos.filter((evento) => {
       const coincideTexto = !texto || evento.nombreEvento?.toLowerCase().includes(texto);
+
       const coincideTipo = this.filtroTipo === 'todos' || evento.tipoEvento === this.filtroTipo;
-      return coincideTexto && coincideTipo;
+
+      const coincideEstado =
+        this.filtroEstado === 'todos' ||
+        (this.filtroEstado === 'activos' && evento.estado === 'PROGRAMADO') ||
+        (this.filtroEstado === 'finalizados' && evento.estado === 'FINALIZADO') ||
+        (this.filtroEstado === 'cancelados' && evento.estado === 'CANCELADO');
+
+      return coincideTexto && coincideTipo && coincideEstado;
     });
   }
 
@@ -535,6 +554,7 @@ export class Admin implements OnInit {
       aforo: this.formEvento.aforo as number,
       imagen: this.formEvento.imagen.trim() || undefined,
       descripcion: this.formEvento.descripcion.trim() || undefined,
+      estado: 'PROGRAMADO',
     };
 
     try {
@@ -733,4 +753,132 @@ export class Admin implements OnInit {
     localStorage.removeItem('usuario');
     this.router.navigate(['/']);
   }
+
+  // ── GESTIÓN DE VENTAS ──
+
+compras: CompraAdmin[] = [];
+pagos: PagoAdmin[] = [];
+entradas: EntradaAdmin[] = [];
+
+cargandoCompras = false;
+cargandoPagos = false;
+cargandoEntradas = false;
+
+busquedaCompra = '';
+busquedaPago = '';
+busquedaEntrada = '';
+
+filtroEstadoCompra = 'todos';
+filtroEstadoPago = 'todos';
+filtroEstadoEntrada = 'todos';
+
+// ── COMPRAS ──
+
+cargarCompras(): void {
+  this.cargandoCompras = true;
+
+  this.adminVentasService.listarCompras().subscribe({
+    next: (compras) => {
+      this.compras = compras ?? [];
+      this.cargandoCompras = false;
+      this.cdr.markForCheck();
+    },
+    error: (error) => {
+      console.error('Error al cargar compras:', error);
+      this.cargandoCompras = false;
+      this.cdr.markForCheck();
+    },
+  });
+}
+
+// ── PAGOS ──
+
+cargarPagos(): void {
+  this.cargandoPagos = true;
+
+  this.adminVentasService.listarPagos().subscribe({
+    next: (pagos) => {
+      this.pagos = pagos ?? [];
+      this.cargandoPagos = false;
+      this.cdr.markForCheck();
+    },
+    error: (error) => {
+      console.error('Error al cargar pagos:', error);
+      this.cargandoPagos = false;
+      this.cdr.markForCheck();
+    },
+  });
+}
+
+// ── ENTRADAS ──
+
+cargarEntradas(): void {
+  this.cargandoEntradas = true;
+
+  this.adminVentasService.listarEntradas().subscribe({
+    next: (entradas) => {
+      this.entradas = entradas ?? [];
+      this.cargandoEntradas = false;
+      this.cdr.markForCheck();
+    },
+    error: (error) => {
+      console.error('Error al cargar entradas:', error);
+      this.cargandoEntradas = false;
+      this.cdr.markForCheck();
+    },
+  });
+}
+get comprasFiltradas(): CompraAdmin[] {
+  const texto = this.busquedaCompra.trim().toLowerCase();
+
+  return this.compras.filter((compra) => {
+    const coincideTexto =
+      !texto ||
+      compra.comprador?.toLowerCase().includes(texto) ||
+      compra.correo?.toLowerCase().includes(texto) ||
+      compra.referencia?.toLowerCase().includes(texto);
+
+    const coincideEstado =
+      this.filtroEstadoCompra === 'todos' ||
+      compra.estado?.toUpperCase() === this.filtroEstadoCompra.toUpperCase();
+
+    return coincideTexto && coincideEstado;
+  });
+}
+
+get pagosFiltrados(): PagoAdmin[] {
+  const texto = this.busquedaPago.trim().toLowerCase();
+
+  return this.pagos.filter((pago) => {
+    const coincideTexto =
+      !texto ||
+      pago.comprador?.toLowerCase().includes(texto) ||
+      pago.referenciaPago?.toLowerCase().includes(texto) ||
+      pago.metodoPago?.toLowerCase().includes(texto);
+
+    const coincideEstado =
+      this.filtroEstadoPago === 'todos' ||
+      pago.estado?.toUpperCase() === this.filtroEstadoPago.toUpperCase();
+
+    return coincideTexto && coincideEstado;
+  });
+}
+
+get entradasFiltradas(): EntradaAdmin[] {
+  const texto = this.busquedaEntrada.trim().toLowerCase();
+
+  return this.entradas.filter((entrada) => {
+    const coincideTexto =
+      !texto ||
+      entrada.codigoQr?.toLowerCase().includes(texto) ||
+      entrada.evento?.toLowerCase().includes(texto) ||
+      entrada.comprador?.toLowerCase().includes(texto);
+
+    const coincideEstado =
+      this.filtroEstadoEntrada === 'todos' ||
+      entrada.estado?.toUpperCase() === this.filtroEstadoEntrada.toUpperCase();
+
+    return coincideTexto && coincideEstado;
+  });
+}
 }

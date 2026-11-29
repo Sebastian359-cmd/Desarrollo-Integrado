@@ -19,7 +19,10 @@ export class Productos implements OnInit {
   filtroTipo = 'todos';
   orden: 'fecha' | 'nombre' = 'fecha';
 
-  constructor(private eventoService: EventoService, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private eventoService: EventoService,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   ngOnInit(): void {
     this.cargarEventos();
@@ -31,12 +34,20 @@ export class Productos implements OnInit {
 
     this.eventoService.listar().subscribe({
       next: (eventos) => {
-        this.eventos = eventos ?? [];
+        const hoy = new Date().toLocaleDateString('en-CA', {
+          timeZone: 'America/Lima',
+        });
+
+        this.eventos = (eventos ?? []).filter(
+          (evento) => evento.estado === 'PROGRAMADO' && !!evento.fechaFin && evento.fechaFin >= hoy,
+        );
+
         this.cargando = false;
         this.cdr.markForCheck();
       },
       error: () => {
-        this.error = 'No se pudieron cargar los productos. Verifique que el servidor esté disponible.';
+        this.error =
+          'No se pudieron cargar los productos. Verifique que el servidor esté disponible.';
         this.cargando = false;
         this.cdr.markForCheck();
       },
@@ -44,7 +55,9 @@ export class Productos implements OnInit {
   }
 
   get tiposDisponibles(): string[] {
-    const tipos = this.eventos.map((evento) => evento.tipoEvento).filter((tipo): tipo is string => !!tipo);
+    const tipos = this.eventos
+      .map((evento) => evento.tipoEvento)
+      .filter((tipo): tipo is string => !!tipo);
     return Array.from(new Set(tipos)).sort();
   }
 
@@ -84,6 +97,11 @@ export class Productos implements OnInit {
     if (partes.length !== 3 || partes.some((parte) => Number.isNaN(parte))) return fecha;
 
     const fechaUtc = new Date(Date.UTC(partes[0], partes[1] - 1, partes[2]));
-    return fechaUtc.toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    return fechaUtc.toLocaleDateString('es-PE', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
   }
 }

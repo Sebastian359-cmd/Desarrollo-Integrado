@@ -1,6 +1,18 @@
 <div class="admin-shell">
-  <button class="boton-menu-movil" type="button" (click)="alternarSidebar()" aria-label="Abrir menú de administración">
-    <svg class="i20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+  <button
+    class="boton-menu-movil"
+    type="button"
+    (click)="alternarSidebar()"
+    aria-label="Abrir menú de administración"
+  >
+    <svg
+      class="i20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    >
       <line x1="3" y1="6" x2="21" y2="6"></line>
       <line x1="3" y1="12" x2="21" y2="12"></line>
       <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -8,24 +20,27 @@
   </button>
 
   @if (sidebarAbierta) {
-  <div class="fondo-sidebar" (click)="cerrarSidebar()"></div>
+    <div class="fondo-sidebar" (click)="cerrarSidebar()"></div>
   }
 
   <aside class="sidebar" [class.sidebar-abierta]="sidebarAbierta">
     <div class="sidebar-cabecera">
       <div class="sidebar-logo">
         @if (mostrarLogo) {
-        <img [src]="logoUrl" alt="Styket" class="logo-imagen" (error)="onLogoError()">
+          <img [src]="logoUrl" alt="Styket" class="logo-imagen" (error)="onLogoError()" />
         } @else {
-        <span class="logo-texto">STYKET</span>
+          <span class="logo-texto">STYKET</span>
         }
       </div>
       <p class="sidebar-subtitulo">Admin Panel</p>
     </div>
 
     <nav class="sidebar-nav">
-      <div class="nav-item" [class.activo]="seccionActiva === 'dashboard'"
-        (click)="seccionActiva = 'dashboard'; vista = 'lista'">
+      <div
+        class="nav-item"
+        [class.activo]="seccionActiva === 'dashboard'"
+        (click)="seccionActiva = 'dashboard'; vista = 'lista'"
+      >
         <svg class="i18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <rect x="3" y="3" width="7" height="9" rx="1"></rect>
           <rect x="14" y="3" width="7" height="5" rx="1"></rect>
@@ -35,18 +50,24 @@
         Dashboard
       </div>
 
-      <div class="nav-item" [class.activo]="seccionActiva === 'eventos'"
-        (click)="seccionActiva = 'eventos'; vista = 'lista'">
+      <div
+        class="nav-item"
+        [class.activo]="seccionActiva === 'eventos'"
+        (click)="seccionActiva = 'eventos'; vista = 'lista'"
+      >
         <svg class="i18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path
-            d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z">
-          </path>
+            d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z"
+          ></path>
         </svg>
         Eventos
       </div>
 
-      <div class="nav-item" [class.activo]="seccionActiva === 'usuarios'"
-        (click)="seccionActiva = 'usuarios'; vista = 'lista'">
+      <div
+        class="nav-item"
+        [class.activo]="seccionActiva === 'usuarios'"
+        (click)="seccionActiva = 'usuarios'; vista = 'lista'"
+      >
         <svg class="i18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
           <circle cx="9" cy="7" r="4"></circle>
@@ -56,22 +77,42 @@
         Usuarios
       </div>
 
-      <div class="nav-item deshabilitado" aria-disabled="true">
+      <div
+        class="nav-item"
+        [class.activo]="seccionActiva === 'compras'"
+        (click)="seccionActiva = 'compras'; vista = 'lista'; cargarCompras()"
+      >
         <svg class="i18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
-          <line x1="8" y1="2" x2="8" y2="18"></line>
-          <line x1="16" y1="6" x2="16" y2="22"></line>
+          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+          <path d="M2 10h20"></path>
         </svg>
-        Lugares
+        Compras
       </div>
 
-      <div class="nav-item deshabilitado" aria-disabled="true">
+      <div
+        class="nav-item"
+        [class.activo]="seccionActiva === 'pagos'"
+        (click)="seccionActiva = 'pagos'; vista = 'lista'; cargarPagos()"
+      >
         <svg class="i18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <line x1="18" y1="20" x2="18" y2="10"></line>
-          <line x1="12" y1="20" x2="12" y2="4"></line>
-          <line x1="6" y1="20" x2="6" y2="14"></line>
+          <path d="M12 2v20"></path>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
         </svg>
-        Reportes
+        Pagos
+      </div>
+
+      <div
+        class="nav-item"
+        [class.activo]="seccionActiva === 'entradas'"
+        (click)="seccionActiva = 'entradas'; vista = 'lista'; cargarEntradas()"
+      >
+        <svg class="i18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+          <path d="M14 14h3v3h-3zM20 14v2M14 20h2M20 20h1"></path>
+        </svg>
+        Entradas / QR
       </div>
     </nav>
 
@@ -81,9 +122,21 @@
         <p class="usuario-rol">Administrador</p>
         <p class="usuario-correo">{{ correoAdmin }}</p>
       </div>
-      <button type="button" class="boton-cerrar-sesion" (click)="cerrarSesion()" title="Cerrar sesión">
-        <svg class="i16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-          stroke-linejoin="round">
+      <button
+        type="button"
+        class="boton-cerrar-sesion"
+        (click)="cerrarSesion()"
+        title="Cerrar sesión"
+      >
+        <svg
+          class="i16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
           <polyline points="16 17 21 12 16 7"></polyline>
           <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -93,592 +146,1149 @@
   </aside>
 
   <main class="contenido-admin">
-
     <!-- DASHBOARD -->
     @if (seccionActiva === 'dashboard') {
-    <app-dashboard (crearEvento)="seccionActiva = 'eventos'; abrirCrear()"
-      (verEventos)="seccionActiva = 'eventos'; vista = 'lista'" />
+      <app-dashboard
+        (crearEvento)="seccionActiva = 'eventos'; abrirCrear()"
+        (verEventos)="seccionActiva = 'eventos'; vista = 'lista'"
+      />
     }
 
     <!-- LISTA DE EVENTOS -->
     @if (seccionActiva === 'eventos' && vista === 'lista') {
-    <header class="cabecera-admin">
-      <div>
-        <h1>Gestión de Eventos</h1>
-        <p class="contador-eventos">
-          {{ eventos.length }} evento{{ eventos.length === 1 ? '' : 's' }} registrado{{ eventos.length === 1 ? '' : 's' }}
-        </p>
-      </div>
-
-      <button class="boton-nuevo-evento" type="button" (click)="abrirCrear()">
-        <svg class="i16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-          stroke-linecap="round">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-        Nuevo Evento
-      </button>
-    </header>
-
-    <div class="barra-herramientas">
-      <label class="campo-busqueda">
-        <svg class="i16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="7"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="text" placeholder="Buscar evento por nombre..." [(ngModel)]="busquedaTexto" name="busqueda">
-      </label>
-
-      <label class="campo-filtro">
-        <svg class="i16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M3 4h18l-7 8v6l-4 2v-8z"></path>
-        </svg>
-        <select [(ngModel)]="filtroTipo" name="filtroTipo">
-          <option value="todos">Todos los tipos</option>
-          @for (tipo of tiposDisponibles; track tipo) {
-          <option [value]="tipo">{{ tipo }}</option>
-          }
-        </select>
-      </label>
-    </div>
-
-    @if (mensajeExito) {
-    <div class="aviso-exito">{{ mensajeExito }}</div>
-    }
-
-    @if (cargando) {
-    <div class="estado-panel">
-      <div class="spinner"></div>
-      <p>Cargando eventos...</p>
-    </div>
-    } @else if (error) {
-    <div class="estado-panel estado-error">
-      <svg class="i40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="8" x2="12" y2="12"></line>
-        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-      </svg>
-      <p>{{ error }}</p>
-      <button type="button" class="boton-secundario" (click)="cargarEventos()">Reintentar</button>
-    </div>
-    } @else if (eventosFiltrados.length === 0) {
-    <div class="estado-panel">
-      @if (eventos.length === 0) {
-      <p>Todavía no hay eventos registrados.</p>
-      } @else {
-      <p>No se encontraron eventos con los filtros aplicados.</p>
-      }
-    </div>
-    } @else {
-    <div class="grid-eventos">
-      @for (evento of eventosFiltrados; track evento.id) {
-      <article class="tarjeta-evento">
-        <div class="imagen-evento">
-          <div class="imagen-marcador" aria-hidden="true">
-            <svg class="i32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-              <circle cx="8.5" cy="8.5" r="1.5"></circle>
-              <polyline points="21 15 16 10 5 21"></polyline>
-            </svg>
-          </div>
-
-          @if (evento.imagen) {
-          <img [src]="evento.imagen" [alt]="evento.nombreEvento" (error)="ocultarImagenTarjeta($event)">
-          }
-
-          <span class="badge-tipo">{{ evento.tipoEvento || 'Evento' }}</span>
-        </div>
-
-        <div class="info-evento">
-          <h3 class="nombre-evento">{{ evento.nombreEvento }}</h3>
-
-          <p class="dato-evento">
-            <svg class="i16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-            {{ evento.lugar }}
+      <header class="cabecera-admin">
+        <div>
+          <h1>Gestión de Eventos</h1>
+          <p class="contador-eventos">
+            {{ eventos.length }} evento{{ eventos.length === 1 ? '' : 's' }} registrado{{
+              eventos.length === 1 ? '' : 's'
+            }}
           </p>
-
-          <p class="dato-evento">
-            <svg class="i16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            {{ formatearFecha(evento.fechaInicio) }} — {{ formatearFecha(evento.fechaFin) }}
-          </p>
-
-          <div class="aforo-evento">
-            <p class="dato-evento">
-              <svg class="i16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-              Aforo: {{ evento.aforo }} personas
-            </p>
-            <div class="barra-aforo">
-              <div class="barra-aforo-relleno" [style.width.%]="porcentajeAforo(evento)"></div>
-            </div>
-          </div>
-
-          <div class="acciones-evento">
-            <button type="button" class="accion-evento accion-editar" (click)="abrirEditar(evento)">Editar</button>
-            <button type="button" class="accion-evento accion-reprogramar"
-              (click)="abrirReprogramar(evento)">Reprogramar</button>
-            <button type="button" class="accion-evento accion-peligro"
-              (click)="solicitarEliminar(evento)">Eliminar</button>
-          </div>
         </div>
-      </article>
-      }
-    </div>
-    }
-    }
 
-    <!-- ASISTENTE CREAR / EDITAR EVENTO -->
-    @if (seccionActiva === 'eventos' && vista === 'crear') {
-    <header class="cabecera-asistente">
-      <button type="button" class="boton-volver" (click)="cancelarCreacion()">← Volver</button>
-      <div>
-        <h1>{{ modoFormulario === 'crear' ? 'Crear nuevo evento' : 'Editar evento' }}</h1>
-        <p class="contador-eventos">Completa la información del evento y configura sus entradas.</p>
-      </div>
-    </header>
-
-    <div class="barra-pasos">
-      @for (nombre of ['Información del evento', 'Entradas y precios', 'Confirmar']; track nombre; let i = $index) {
-      <div class="paso" [class.paso-activo]="pasoActual === i + 1" [class.paso-hecho]="pasoActual > i + 1">
-        <span class="paso-numero">{{ i + 1 }}</span>
-        <span class="paso-nombre">{{ nombre }}</span>
-      </div>
-      }
-    </div>
-
-    @if (cargandoDetalle) {
-    <div class="estado-panel">
-      <div class="spinner"></div>
-      <p>Cargando datos del evento...</p>
-    </div>
-    } @else {
-    <div class="asistente-layout">
-      <div class="asistente-principal">
-
-        @if (pasoActual === 1) {
-        <section class="panel-asistente">
-          <h2 class="titulo-panel">Información del evento</h2>
-
-          <div class="campo-formulario">
-            <label>Nombre del evento *</label>
-            <input type="text" [(ngModel)]="formEvento.nombreEvento" name="nombreEvento">
-            @if (erroresForm.nombreEvento) { <span class="error-campo">{{ erroresForm.nombreEvento }}</span> }
-          </div>
-
-          <div class="fila-formulario">
-            <div class="campo-formulario">
-              <label>Fecha de inicio *</label>
-              <input type="date" [(ngModel)]="formEvento.fechaInicio" name="fechaInicio">
-              @if (erroresForm.fechaInicio) { <span class="error-campo">{{ erroresForm.fechaInicio }}</span> }
-            </div>
-            <div class="campo-formulario">
-              <label>Fecha de fin *</label>
-              <input type="date" [(ngModel)]="formEvento.fechaFin" name="fechaFin">
-              @if (erroresForm.fechaFin) { <span class="error-campo">{{ erroresForm.fechaFin }}</span> }
-            </div>
-          </div>
-
-          <div class="fila-formulario">
-            <div class="campo-formulario">
-              <label>Lugar *</label>
-              <input type="text" [(ngModel)]="formEvento.lugar" name="lugar">
-              @if (erroresForm.lugar) { <span class="error-campo">{{ erroresForm.lugar }}</span> }
-            </div>
-            <div class="campo-formulario">
-              <label>Aforo total *</label>
-              <input type="number" min="1" step="1" [(ngModel)]="formEvento.aforo" name="aforo">
-              @if (erroresForm.aforo) { <span class="error-campo">{{ erroresForm.aforo }}</span> }
-            </div>
-          </div>
-
-          <div class="campo-formulario">
-            <label>Tipo de evento *</label>
-            <div class="selector-tipos">
-              @for (tipo of tiposEvento; track tipo) {
-              <button type="button" class="accion-evento" [class.seleccionado]="formEvento.tipoEvento === tipo"
-                (click)="formEvento.tipoEvento = tipo; erroresForm.tipoEvento = undefined">{{ tipo }}</button>
-              }
-            </div>
-            @if (erroresForm.tipoEvento) { <span class="error-campo">{{ erroresForm.tipoEvento }}</span> }
-          </div>
-
-          <div class="campo-formulario">
-            <label>URL de imagen</label>
-            <input type="text" placeholder="https://..." [(ngModel)]="formEvento.imagen" name="imagen"
-              (ngModelChange)="imagenRota = false">
-            @if (erroresForm.imagen) { <span class="error-campo">{{ erroresForm.imagen }}</span> }
-          </div>
-
-          @if (formEvento.imagen) {
-          <div class="vista-previa-imagen">
-            @if (!imagenRota) {
-            <img [src]="formEvento.imagen" alt="Vista previa" referrerpolicy="no-referrer"
-              (error)="imagenRota = true">
-            } @else {
-            <span class="imagen-error">No se pudo cargar la imagen. Usa un enlace directo de una página estable.</span>
-            }
-          </div>
-          }
-
-          <div class="campo-formulario">
-            <label>Descripción</label>
-            <textarea rows="3" [(ngModel)]="formEvento.descripcion" name="descripcion"></textarea>
-          </div>
-        </section>
-        }
-
-        @if (pasoActual === 2) {
-        <section class="panel-asistente">
-          <h2 class="titulo-panel">Etapas de venta</h2>
-          <div class="grid-etapas">
-            @for (etapa of etapas; track etapa.nombre; let j = $index) {
-            <div class="tarjeta-etapa" [class.etapa-1]="j === 0" [class.etapa-2]="j === 1" [class.etapa-3]="j === 2">
-              <strong>{{ j + 1 }}. {{ etapa.nombre }}</strong>
-              <div class="fila-formulario">
-                <div class="campo-formulario">
-                  <label>Desde</label>
-                  <input type="date" [(ngModel)]="etapa.fechaInicio" [name]="'etapaInicio' + j">
-                </div>
-                <div class="campo-formulario">
-                  <label>Hasta</label>
-                  <input type="date" [(ngModel)]="etapa.fechaFin" [name]="'etapaFin' + j">
-                </div>
-              </div>
-            </div>
-            }
-          </div>
-        </section>
-
-        <section class="panel-asistente">
-          <h2 class="titulo-panel">Zonas del evento</h2>
-          <div class="tabla-usuarios-contenedor">
-            <table class="tabla-zonas">
-              <thead>
-                <tr>
-                  <th>Zona</th>
-                  @for (etapa of etapas; track etapa.nombre) { <th>{{ etapa.nombre }} (S/)</th> }
-                  <th>Capacidad</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (zona of zonasForm; track $index; let i = $index) {
-                <tr>
-                  <td><input type="text" placeholder="VIP" [(ngModel)]="zona.nombre" [name]="'zonaNombre' + i"></td>
-                  @for (etapa of etapas; track etapa.nombre; let j = $index) {
-                  <td><input type="number" min="0" [(ngModel)]="zona.precios[j]" [name]="'zonaPrecio' + i + '_' + j"></td>
-                  }
-                  <td><input type="number" min="1" [(ngModel)]="zona.capacidad" [name]="'zonaCap' + i"></td>
-                  <td>
-                    <button type="button" class="btn-usuario eliminar-usuario" title="Quitar zona"
-                      [disabled]="zonasForm.length === 1" (click)="quitarZona(i)">×</button>
-                  </td>
-                </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-          <button type="button" class="boton-secundario" (click)="agregarZona()">+ Agregar zona</button>
-
-          @if (capacidadExcedida) {
-          <div class="alerta-capacidad" role="alert">
-            <strong>Capacidad excedida</strong>
-            <span>{{ mensajeCapacidad }} Reduce la capacidad de las zonas o aumenta el aforo.</span>
-          </div>
-          }
-
-          @if (errorPaso2) { <p class="error-general">{{ errorPaso2 }}</p> }
-        </section>
-        }
-
-        @if (pasoActual === 3) {
-        <section class="panel-asistente">
-          <h2 class="titulo-panel">Confirmar</h2>
-          <p class="texto-modal">Revisa los datos antes de guardar.</p>
-
-          <div class="resumen-bloque">
-            <h3>{{ formEvento.nombreEvento }}</h3>
-            <p class="dato-evento">{{ formEvento.tipoEvento }} · {{ formEvento.lugar }}</p>
-            <p class="dato-evento">{{ formatearFecha(formEvento.fechaInicio) }} — {{ formatearFecha(formEvento.fechaFin) }}</p>
-            <p class="dato-evento">Aforo total: {{ formEvento.aforo }}</p>
-          </div>
-
-          <div class="resumen-bloque">
-            <h3>Etapas de venta</h3>
-            @for (etapa of etapas; track etapa.nombre) {
-            <p class="dato-evento">{{ etapa.nombre }}: {{ formatearFecha(etapa.fechaInicio) }} — {{ formatearFecha(etapa.fechaFin) }}</p>
-            }
-          </div>
-
-          <div class="resumen-bloque">
-            <h3>Zonas y precios</h3>
-            @for (zona of zonasForm; track $index) {
-            <p class="dato-evento">
-              <strong>{{ zona.nombre }}</strong>&nbsp;({{ zona.capacidad }}) ·
-              @for (etapa of etapas; track etapa.nombre; let j = $index) {
-              {{ etapa.nombre }}: S/ {{ zona.precios[j] }}&nbsp;
-              }
-            </p>
-            }
-          </div>
-
-          @if (errorCreacion) { <p class="error-general">{{ errorCreacion }}</p> }
-        </section>
-        }
-      </div>
-
-      <aside class="panel-asistente panel-resumen">
-        <h2 class="titulo-panel">Resumen</h2>
-        <p class="dato-evento">Evento: {{ formEvento.nombreEvento || '—' }}</p>
-        <p class="dato-evento">Aforo total: {{ formEvento.aforo || 0 }}</p>
-
-        <h3 class="subtitulo-resumen">Zonas</h3>
-        @for (zona of zonasForm; track $index) {
-        <p class="fila-resumen"><span>{{ zona.nombre || 'Sin nombre' }}</span><strong>{{ zona.capacidad || 0 }}</strong></p>
-        }
-
-        <div class="caja-capacidad" [class.capacidad-ok]="capacidadCorrecta" [class.capacidad-mal]="capacidadExcedida">
-          @if (capacidadCorrecta) {
-          <strong>Capacidad correcta</strong>
-          } @else {
-          <strong>{{ diferenciaAforo > 0 ? 'Faltan ' + diferenciaAforo : 'Sobran ' + (-diferenciaAforo) }}</strong>
-          }
-          <span>{{ capacidadAsignada }} / {{ formEvento.aforo || 0 }}</span>
-        </div>
-      </aside>
-    </div>
-
-    <div class="barra-acciones-asistente">
-      <button type="button" class="boton-secundario" (click)="cancelarCreacion()">Cancelar</button>
-      <div class="grupo-botones">
-        @if (pasoActual > 1) {
-        <button type="button" class="boton-secundario" (click)="anteriorPaso()">Anterior</button>
-        }
-        @if (pasoActual < 3) {
-        <button type="button" class="boton-primario" (click)="siguientePaso()">Siguiente</button>
-        } @else {
-        <button type="button" class="boton-primario" [disabled]="guardando" (click)="guardarEventoCompleto()">
-          {{ guardando ? 'Guardando...' : (modoFormulario === 'crear' ? 'Crear evento y configurar entradas' : 'Guardar cambios') }}
-        </button>
-        }
-      </div>
-    </div>
-    }
-    }
-
-    <!-- GESTIÓN DE USUARIOS -->
-    @if (seccionActiva === 'usuarios') {
-    <header class="cabecera-admin">
-      <div>
-        <h1>Gestión de Usuarios</h1>
-        <p class="contador-eventos">
-          {{ usuariosFiltrados.length }}
-          {{ usuariosFiltrados.length === 1 ? 'usuario encontrado' : 'usuarios encontrados' }}
-        </p>
-      </div>
-    </header>
-
-    <section class="panel-usuarios">
-      <div class="herramientas-usuarios">
-        <label class="busqueda-usuarios">
-          <svg class="i16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="m16 16 4 4"></path>
+        <button class="boton-nuevo-evento" type="button" (click)="abrirCrear()">
+          <svg
+            class="i16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          >
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          <input type="text" placeholder="Buscar por nombre o correo..." aria-label="Buscar usuario"
-            [(ngModel)]="busquedaUsuario">
+          Nuevo Evento
+        </button>
+      </header>
+
+      <div class="barra-herramientas">
+        <label class="campo-busqueda">
+          <svg class="i16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            placeholder="Buscar evento por nombre..."
+            [(ngModel)]="busquedaTexto"
+            name="busqueda"
+          />
         </label>
 
-        <label class="filtro-usuarios-label">
-          <select class="filtro-usuarios" aria-label="Filtrar por rol" [(ngModel)]="filtroRol">
-            <option value="todos">Todos los roles</option>
-            <option value="ADMIN">Administrador</option>
-            <option value="CLIENTE">Cliente</option>
+        <label class="campo-filtro">
+          <svg class="i16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 4h18l-7 8v6l-4 2v-8z"></path>
+          </svg>
+          <select [(ngModel)]="filtroTipo" name="filtroTipo">
+            <option value="todos">Todos los tipos</option>
+            @for (tipo of tiposDisponibles; track tipo) {
+              <option [value]="tipo">{{ tipo }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo-filtro">
+          <svg class="i16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+
+          <select [(ngModel)]="filtroEstado" name="filtroEstado">
+            <option value="activos">Eventos activos</option>
+            <option value="finalizados">Eventos finalizados</option>
+            <option value="cancelados">Eventos cancelados</option>
+            <option value="todos">Todos los eventos</option>
           </select>
         </label>
       </div>
 
-      @if (cargandoUsuarios) {
-      <div class="estado-panel">
-        <div class="spinner"></div>
-        <p>Cargando usuarios...</p>
-      </div>
-      } @else if (usuariosFiltrados.length === 0) {
-      <div class="estado-panel">
-        <p>No se encontraron usuarios.</p>
-      </div>
-      } @else {
-      <div class="tabla-usuarios-contenedor">
-        <table class="tabla-usuarios">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Nombre</th>
-              <th>Correo</th>
-              <th>Teléfono</th>
-              <th>Rol</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            @for (usuario of usuariosFiltrados; track usuario.id; let i = $index) {
-            <tr>
-              <td class="numero-usuario">{{ i + 1 }}</td>
-              <td>
-                <div class="nombre-tabla">
-                  <span class="avatar-tabla">
-                    {{ (usuario.nombre || usuario.correo || 'U').charAt(0).toUpperCase() }}
-                  </span>
-                  <span>{{ usuario.nombre || '' }} {{ usuario.apellido || '' }}</span>
-                </div>
-              </td>
-              <td class="correo-tabla">{{ usuario.correo || 'Sin correo' }}</td>
-              <td>{{ usuario.telefono || '—' }}</td>
-              <td>
-                <span [class.rol-admin]="['ADMIN', 'ADMINISTRADOR'].includes((usuario.rol || '').toUpperCase())"
-                  [class.rol-cliente]="!['ADMIN', 'ADMINISTRADOR'].includes((usuario.rol || '').toUpperCase())">
-                  {{ usuario.rol || 'Sin rol' }}
-                </span>
-              </td>
-              <td>
-                <div class="acciones-usuarios">
-                  <button type="button" class="btn-usuario eliminar-usuario" aria-label="Eliminar usuario"
-                    title="Eliminar usuario" [disabled]="usuario.id == null" (click)="eliminarUsuario(usuario.id!)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                      stroke-linejoin="round">
-                      <path d="M3 6h18"></path>
-                      <path d="M8 6V4h8v2"></path>
-                      <path d="m19 6-1 14H6L5 6"></path>
-                      <path d="M10 11v5M14 11v5"></path>
-                    </svg>
-                  </button>
-                </div>
-              </td>
-            </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+      @if (mensajeExito) {
+        <div class="aviso-exito">{{ mensajeExito }}</div>
       }
 
-      <footer class="pie-usuarios">
-        <span>
-          Mostrando <strong>{{ usuariosFiltrados.length }}</strong>
-          de <strong>{{ usuarios.length }}</strong> usuarios
-        </span>
-        <span class="indicador-directorio"><span></span> Directorio de usuarios</span>
-      </footer>
-    </section>
+      @if (cargando) {
+        <div class="estado-panel">
+          <div class="spinner"></div>
+          <p>Cargando eventos...</p>
+        </div>
+      } @else if (error) {
+        <div class="estado-panel estado-error">
+          <svg class="i40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <p>{{ error }}</p>
+          <button type="button" class="boton-secundario" (click)="cargarEventos()">
+            Reintentar
+          </button>
+        </div>
+      } @else if (eventosFiltrados.length === 0) {
+        <div class="estado-panel">
+          @if (eventos.length === 0) {
+            <p>Todavía no hay eventos registrados.</p>
+          } @else {
+            <p>No se encontraron eventos con los filtros aplicados.</p>
+          }
+        </div>
+      } @else {
+        <div class="grid-eventos">
+          @for (evento of eventosFiltrados; track evento.id) {
+            <article
+              class="tarjeta-evento"
+              [class.evento-finalizado]="evento.estado === 'FINALIZADO'"
+            >
+              <div class="imagen-evento">
+                @if (evento.estado === 'FINALIZADO') {
+                  <span class="cinta-finalizado">FINALIZADO</span>
+                }
+                <div class="imagen-marcador" aria-hidden="true">
+                  <svg
+                    class="i32"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                </div>
+
+                @if (evento.imagen) {
+                  <img
+                    [src]="evento.imagen"
+                    [alt]="evento.nombreEvento"
+                    (error)="ocultarImagenTarjeta($event)"
+                  />
+                }
+
+                <span class="badge-tipo">{{ evento.tipoEvento || 'Evento' }}</span>
+              </div>
+
+              <div class="info-evento">
+                <h3 class="nombre-evento">{{ evento.nombreEvento }}</h3>
+
+                <p class="dato-evento">
+                  <svg
+                    class="i16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  >
+                    <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  {{ evento.lugar }}
+                </p>
+
+                <p class="dato-evento">
+                  <svg
+                    class="i16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  >
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  {{ formatearFecha(evento.fechaInicio) }} — {{ formatearFecha(evento.fechaFin) }}
+                </p>
+
+                <div class="aforo-evento">
+                  <p class="dato-evento">
+                    <svg
+                      class="i16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    >
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    Aforo: {{ evento.aforo }} personas
+                  </p>
+                  <div class="barra-aforo">
+                    <div
+                      class="barra-aforo-relleno"
+                      [style.width.%]="porcentajeAforo(evento)"
+                    ></div>
+                  </div>
+                </div>
+
+                <div class="acciones-evento">
+                  <button
+                    type="button"
+                    class="accion-evento accion-editar"
+                    (click)="abrirEditar(evento)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    class="accion-evento accion-reprogramar"
+                    (click)="abrirReprogramar(evento)"
+                  >
+                    Reprogramar
+                  </button>
+                  <button
+                    type="button"
+                    class="accion-evento accion-peligro"
+                    (click)="solicitarEliminar(evento)"
+                  >
+                    Dar de baja
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+
+    <!-- ASISTENTE CREAR / EDITAR EVENTO -->
+    @if (seccionActiva === 'eventos' && vista === 'crear') {
+      <header class="cabecera-asistente">
+        <button type="button" class="boton-volver" (click)="cancelarCreacion()">← Volver</button>
+        <div>
+          <h1>{{ modoFormulario === 'crear' ? 'Crear nuevo evento' : 'Editar evento' }}</h1>
+          <p class="contador-eventos">
+            Completa la información del evento y configura sus entradas.
+          </p>
+        </div>
+      </header>
+
+      <div class="barra-pasos">
+        @for (
+          nombre of ['Información del evento', 'Entradas y precios', 'Confirmar'];
+          track nombre;
+          let i = $index
+        ) {
+          <div
+            class="paso"
+            [class.paso-activo]="pasoActual === i + 1"
+            [class.paso-hecho]="pasoActual > i + 1"
+          >
+            <span class="paso-numero">{{ i + 1 }}</span>
+            <span class="paso-nombre">{{ nombre }}</span>
+          </div>
+        }
+      </div>
+
+      @if (cargandoDetalle) {
+        <div class="estado-panel">
+          <div class="spinner"></div>
+          <p>Cargando datos del evento...</p>
+        </div>
+      } @else {
+        <div class="asistente-layout">
+          <div class="asistente-principal">
+            @if (pasoActual === 1) {
+              <section class="panel-asistente">
+                <h2 class="titulo-panel">Información del evento</h2>
+
+                <div class="campo-formulario">
+                  <label>Nombre del evento *</label>
+                  <input type="text" [(ngModel)]="formEvento.nombreEvento" name="nombreEvento" />
+                  @if (erroresForm.nombreEvento) {
+                    <span class="error-campo">{{ erroresForm.nombreEvento }}</span>
+                  }
+                </div>
+
+                <div class="fila-formulario">
+                  <div class="campo-formulario">
+                    <label>Fecha de inicio *</label>
+                    <input type="date" [(ngModel)]="formEvento.fechaInicio" name="fechaInicio" />
+                    @if (erroresForm.fechaInicio) {
+                      <span class="error-campo">{{ erroresForm.fechaInicio }}</span>
+                    }
+                  </div>
+                  <div class="campo-formulario">
+                    <label>Fecha de fin *</label>
+                    <input type="date" [(ngModel)]="formEvento.fechaFin" name="fechaFin" />
+                    @if (erroresForm.fechaFin) {
+                      <span class="error-campo">{{ erroresForm.fechaFin }}</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="fila-formulario">
+                  <div class="campo-formulario">
+                    <label>Lugar *</label>
+                    <input type="text" [(ngModel)]="formEvento.lugar" name="lugar" />
+                    @if (erroresForm.lugar) {
+                      <span class="error-campo">{{ erroresForm.lugar }}</span>
+                    }
+                  </div>
+                  <div class="campo-formulario">
+                    <label>Aforo total *</label>
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      [(ngModel)]="formEvento.aforo"
+                      name="aforo"
+                    />
+                    @if (erroresForm.aforo) {
+                      <span class="error-campo">{{ erroresForm.aforo }}</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="campo-formulario">
+                  <label>Tipo de evento *</label>
+                  <div class="selector-tipos">
+                    @for (tipo of tiposEvento; track tipo) {
+                      <button
+                        type="button"
+                        class="accion-evento"
+                        [class.seleccionado]="formEvento.tipoEvento === tipo"
+                        (click)="formEvento.tipoEvento = tipo; erroresForm.tipoEvento = undefined"
+                      >
+                        {{ tipo }}
+                      </button>
+                    }
+                  </div>
+                  @if (erroresForm.tipoEvento) {
+                    <span class="error-campo">{{ erroresForm.tipoEvento }}</span>
+                  }
+                </div>
+
+                <div class="campo-formulario">
+                  <label>URL de imagen</label>
+                  <input
+                    type="text"
+                    placeholder="https://..."
+                    [(ngModel)]="formEvento.imagen"
+                    name="imagen"
+                    (ngModelChange)="imagenRota = false"
+                  />
+                  @if (erroresForm.imagen) {
+                    <span class="error-campo">{{ erroresForm.imagen }}</span>
+                  }
+                </div>
+
+                @if (formEvento.imagen) {
+                  <div class="vista-previa-imagen">
+                    @if (!imagenRota) {
+                      <img
+                        [src]="formEvento.imagen"
+                        alt="Vista previa"
+                        referrerpolicy="no-referrer"
+                        (error)="imagenRota = true"
+                      />
+                    } @else {
+                      <span class="imagen-error"
+                        >No se pudo cargar la imagen. Usa un enlace directo de una página
+                        estable.</span
+                      >
+                    }
+                  </div>
+                }
+
+                <div class="campo-formulario">
+                  <label>Descripción</label>
+                  <textarea
+                    rows="3"
+                    [(ngModel)]="formEvento.descripcion"
+                    name="descripcion"
+                  ></textarea>
+                </div>
+              </section>
+            }
+
+            @if (pasoActual === 2) {
+              <section class="panel-asistente">
+                <h2 class="titulo-panel">Etapas de venta</h2>
+                <div class="grid-etapas">
+                  @for (etapa of etapas; track etapa.nombre; let j = $index) {
+                    <div
+                      class="tarjeta-etapa"
+                      [class.etapa-1]="j === 0"
+                      [class.etapa-2]="j === 1"
+                      [class.etapa-3]="j === 2"
+                    >
+                      <strong>{{ j + 1 }}. {{ etapa.nombre }}</strong>
+                      <div class="fila-formulario">
+                        <div class="campo-formulario">
+                          <label>Desde</label>
+                          <input
+                            type="date"
+                            [(ngModel)]="etapa.fechaInicio"
+                            [name]="'etapaInicio' + j"
+                          />
+                        </div>
+                        <div class="campo-formulario">
+                          <label>Hasta</label>
+                          <input type="date" [(ngModel)]="etapa.fechaFin" [name]="'etapaFin' + j" />
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </section>
+
+              <section class="panel-asistente">
+                <h2 class="titulo-panel">Zonas del evento</h2>
+                <div class="tabla-usuarios-contenedor">
+                  <table class="tabla-zonas">
+                    <thead>
+                      <tr>
+                        <th>Zona</th>
+                        @for (etapa of etapas; track etapa.nombre) {
+                          <th>{{ etapa.nombre }} (S/)</th>
+                        }
+                        <th>Capacidad</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (zona of zonasForm; track $index; let i = $index) {
+                        <tr>
+                          <td>
+                            <input
+                              type="text"
+                              placeholder="VIP"
+                              [(ngModel)]="zona.nombre"
+                              [name]="'zonaNombre' + i"
+                            />
+                          </td>
+                          @for (etapa of etapas; track etapa.nombre; let j = $index) {
+                            <td>
+                              <input
+                                type="number"
+                                min="0"
+                                [(ngModel)]="zona.precios[j]"
+                                [name]="'zonaPrecio' + i + '_' + j"
+                              />
+                            </td>
+                          }
+                          <td>
+                            <input
+                              type="number"
+                              min="1"
+                              [(ngModel)]="zona.capacidad"
+                              [name]="'zonaCap' + i"
+                            />
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              class="btn-usuario eliminar-usuario"
+                              title="Quitar zona"
+                              [disabled]="zonasForm.length === 1"
+                              (click)="quitarZona(i)"
+                            >
+                              ×
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <button type="button" class="boton-secundario" (click)="agregarZona()">
+                  + Agregar zona
+                </button>
+
+                @if (capacidadExcedida) {
+                  <div class="alerta-capacidad" role="alert">
+                    <strong>Capacidad excedida</strong>
+                    <span
+                      >{{ mensajeCapacidad }} Reduce la capacidad de las zonas o aumenta el
+                      aforo.</span
+                    >
+                  </div>
+                }
+
+                @if (errorPaso2) {
+                  <p class="error-general">{{ errorPaso2 }}</p>
+                }
+              </section>
+            }
+
+            @if (pasoActual === 3) {
+              <section class="panel-asistente">
+                <h2 class="titulo-panel">Confirmar</h2>
+                <p class="texto-modal">Revisa los datos antes de guardar.</p>
+
+                <div class="resumen-bloque">
+                  <h3>{{ formEvento.nombreEvento }}</h3>
+                  <p class="dato-evento">{{ formEvento.tipoEvento }} · {{ formEvento.lugar }}</p>
+                  <p class="dato-evento">
+                    {{ formatearFecha(formEvento.fechaInicio) }} —
+                    {{ formatearFecha(formEvento.fechaFin) }}
+                  </p>
+                  <p class="dato-evento">Aforo total: {{ formEvento.aforo }}</p>
+                </div>
+
+                <div class="resumen-bloque">
+                  <h3>Etapas de venta</h3>
+                  @for (etapa of etapas; track etapa.nombre) {
+                    <p class="dato-evento">
+                      {{ etapa.nombre }}: {{ formatearFecha(etapa.fechaInicio) }} —
+                      {{ formatearFecha(etapa.fechaFin) }}
+                    </p>
+                  }
+                </div>
+
+                <div class="resumen-bloque">
+                  <h3>Zonas y precios</h3>
+                  @for (zona of zonasForm; track $index) {
+                    <p class="dato-evento">
+                      <strong>{{ zona.nombre }}</strong
+                      >&nbsp;({{ zona.capacidad }}) ·
+                      @for (etapa of etapas; track etapa.nombre; let j = $index) {
+                        {{ etapa.nombre }}: S/ {{ zona.precios[j] }}&nbsp;
+                      }
+                    </p>
+                  }
+                </div>
+
+                @if (errorCreacion) {
+                  <p class="error-general">{{ errorCreacion }}</p>
+                }
+              </section>
+            }
+          </div>
+
+          <aside class="panel-asistente panel-resumen">
+            <h2 class="titulo-panel">Resumen</h2>
+            <p class="dato-evento">Evento: {{ formEvento.nombreEvento || '—' }}</p>
+            <p class="dato-evento">Aforo total: {{ formEvento.aforo || 0 }}</p>
+
+            <h3 class="subtitulo-resumen">Zonas</h3>
+            @for (zona of zonasForm; track $index) {
+              <p class="fila-resumen">
+                <span>{{ zona.nombre || 'Sin nombre' }}</span
+                ><strong>{{ zona.capacidad || 0 }}</strong>
+              </p>
+            }
+
+            <div
+              class="caja-capacidad"
+              [class.capacidad-ok]="capacidadCorrecta"
+              [class.capacidad-mal]="capacidadExcedida"
+            >
+              @if (capacidadCorrecta) {
+                <strong>Capacidad correcta</strong>
+              } @else {
+                <strong>{{
+                  diferenciaAforo > 0 ? 'Faltan ' + diferenciaAforo : 'Sobran ' + -diferenciaAforo
+                }}</strong>
+              }
+              <span>{{ capacidadAsignada }} / {{ formEvento.aforo || 0 }}</span>
+            </div>
+          </aside>
+        </div>
+
+        <div class="barra-acciones-asistente">
+          <button type="button" class="boton-secundario" (click)="cancelarCreacion()">
+            Cancelar
+          </button>
+          <div class="grupo-botones">
+            @if (pasoActual > 1) {
+              <button type="button" class="boton-secundario" (click)="anteriorPaso()">
+                Anterior
+              </button>
+            }
+            @if (pasoActual < 3) {
+              <button type="button" class="boton-primario" (click)="siguientePaso()">
+                Siguiente
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="boton-primario"
+                [disabled]="guardando"
+                (click)="guardarEventoCompleto()"
+              >
+                {{
+                  guardando
+                    ? 'Guardando...'
+                    : modoFormulario === 'crear'
+                      ? 'Crear evento y configurar entradas'
+                      : 'Guardar cambios'
+                }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    }
+
+    <!-- GESTIÓN DE USUARIOS -->
+    @if (seccionActiva === 'usuarios') {
+      <header class="cabecera-admin">
+        <div>
+          <h1>Gestión de Usuarios</h1>
+          <p class="contador-eventos">
+            {{ usuariosFiltrados.length }}
+            {{ usuariosFiltrados.length === 1 ? 'usuario encontrado' : 'usuarios encontrados' }}
+          </p>
+        </div>
+      </header>
+
+      <section class="panel-usuarios">
+        <div class="herramientas-usuarios">
+          <label class="busqueda-usuarios">
+            <svg
+              class="i16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m16 16 4 4"></path>
+            </svg>
+            <input
+              type="text"
+              placeholder="Buscar por nombre o correo..."
+              aria-label="Buscar usuario"
+              [(ngModel)]="busquedaUsuario"
+            />
+          </label>
+
+          <label class="filtro-usuarios-label">
+            <select class="filtro-usuarios" aria-label="Filtrar por rol" [(ngModel)]="filtroRol">
+              <option value="todos">Todos los roles</option>
+              <option value="ADMIN">Administrador</option>
+              <option value="CLIENTE">Cliente</option>
+            </select>
+          </label>
+        </div>
+
+        @if (cargandoUsuarios) {
+          <div class="estado-panel">
+            <div class="spinner"></div>
+            <p>Cargando usuarios...</p>
+          </div>
+        } @else if (usuariosFiltrados.length === 0) {
+          <div class="estado-panel">
+            <p>No se encontraron usuarios.</p>
+          </div>
+        } @else {
+          <div class="tabla-usuarios-contenedor">
+            <table class="tabla-usuarios">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nombre</th>
+                  <th>Correo</th>
+                  <th>Teléfono</th>
+                  <th>Rol</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (usuario of usuariosFiltrados; track usuario.id; let i = $index) {
+                  <tr>
+                    <td class="numero-usuario">{{ i + 1 }}</td>
+                    <td>
+                      <div class="nombre-tabla">
+                        <span class="avatar-tabla">
+                          {{ (usuario.nombre || usuario.correo || 'U').charAt(0).toUpperCase() }}
+                        </span>
+                        <span>{{ usuario.nombre || '' }} {{ usuario.apellido || '' }}</span>
+                      </div>
+                    </td>
+                    <td class="correo-tabla">{{ usuario.correo || 'Sin correo' }}</td>
+                    <td>{{ usuario.telefono || '—' }}</td>
+                    <td>
+                      <span
+                        [class.rol-admin]="
+                          ['ADMIN', 'ADMINISTRADOR'].includes((usuario.rol || '').toUpperCase())
+                        "
+                        [class.rol-cliente]="
+                          !['ADMIN', 'ADMINISTRADOR'].includes((usuario.rol || '').toUpperCase())
+                        "
+                      >
+                        {{ usuario.rol || 'Sin rol' }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="acciones-usuarios">
+                        <button
+                          type="button"
+                          class="btn-usuario eliminar-usuario"
+                          aria-label="Eliminar usuario"
+                          title="Eliminar usuario"
+                          [disabled]="usuario.id == null"
+                          (click)="eliminarUsuario(usuario.id!)"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <path d="M3 6h18"></path>
+                            <path d="M8 6V4h8v2"></path>
+                            <path d="m19 6-1 14H6L5 6"></path>
+                            <path d="M10 11v5M14 11v5"></path>
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        <footer class="pie-usuarios">
+          <span>
+            Mostrando <strong>{{ usuariosFiltrados.length }}</strong> de
+            <strong>{{ usuarios.length }}</strong> usuarios
+          </span>
+          <span class="indicador-directorio"><span></span> Directorio de usuarios</span>
+        </footer>
+      </section>
+    }
+    @if (seccionActiva === 'compras') {
+      <header class="cabecera-admin">
+        <div>
+          <h1>Gestión de Compras</h1>
+          <p class="contador-eventos">{{ comprasFiltradas.length }} compras registradas</p>
+        </div>
+      </header>
+
+      <section class="panel-usuarios">
+        <div class="herramientas-usuarios">
+          <label class="busqueda-usuarios">
+            <input
+              type="text"
+              placeholder="Buscar comprador o referencia..."
+              [(ngModel)]="busquedaCompra"
+            />
+          </label>
+
+          <select class="filtro-usuarios" [(ngModel)]="filtroEstadoCompra">
+            <option value="todos">Todos los estados</option>
+            <option value="PENDIENTE">Pendientes</option>
+            <option value="PAGADA">Pagadas</option>
+          </select>
+        </div>
+
+        @if (cargandoCompras) {
+          <div class="estado-panel">
+            <div class="spinner"></div>
+            <p>Cargando compras...</p>
+          </div>
+        } @else if (comprasFiltradas.length === 0) {
+          <div class="estado-panel">
+            <p>No hay compras para mostrar.</p>
+          </div>
+        } @else {
+          <div class="tabla-usuarios-contenedor">
+            <table class="tabla-usuarios">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Comprador</th>
+                  <th>Correo</th>
+                  <th>Fecha</th>
+                  <th>Entradas</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                  <th>Referencia</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (compra of comprasFiltradas; track compra.id) {
+                  <tr>
+                    <td>{{ compra.id }}</td>
+                    <td>{{ compra.comprador }}</td>
+                    <td>{{ compra.correo }}</td>
+                    <td>{{ compra.fechaCompra || '—' }}</td>
+                    <td>{{ compra.cantidadEntradas }}</td>
+                    <td>S/ {{ compra.total }}</td>
+                    <td>{{ compra.estado }}</td>
+                    <td>{{ compra.referencia }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+    @if (seccionActiva === 'pagos') {
+      <header class="cabecera-admin">
+        <div>
+          <h1>Gestión de Pagos</h1>
+          <p class="contador-eventos">{{ pagosFiltrados.length }} pagos registrados</p>
+        </div>
+      </header>
+
+      <section class="panel-usuarios">
+        <div class="herramientas-usuarios">
+          <label class="busqueda-usuarios">
+            <input
+              type="text"
+              placeholder="Buscar comprador o referencia..."
+              [(ngModel)]="busquedaPago"
+            />
+          </label>
+
+          <select class="filtro-usuarios" [(ngModel)]="filtroEstadoPago">
+            <option value="todos">Todos los estados</option>
+            <option value="PENDIENTE">Pendientes</option>
+            <option value="APROBADO">Aprobados</option>
+            <option value="RECHAZADO">Rechazados</option>
+          </select>
+        </div>
+
+        @if (cargandoPagos) {
+          <div class="estado-panel">
+            <div class="spinner"></div>
+            <p>Cargando pagos...</p>
+          </div>
+        } @else if (pagosFiltrados.length === 0) {
+          <div class="estado-panel">
+            <p>No hay pagos para mostrar.</p>
+          </div>
+        } @else {
+          <div class="tabla-usuarios-contenedor">
+            <table class="tabla-usuarios">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Compra</th>
+                  <th>Comprador</th>
+                  <th>Método</th>
+                  <th>Monto</th>
+                  <th>Referencia</th>
+                  <th>Fecha de pago</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (pago of pagosFiltrados; track pago.id) {
+                  <tr>
+                    <td>{{ pago.id }}</td>
+                    <td>{{ pago.compraId }}</td>
+                    <td>{{ pago.comprador }}</td>
+                    <td>{{ pago.metodoPago }}</td>
+                    <td>S/ {{ pago.monto }}</td>
+                    <td>{{ pago.referenciaPago }}</td>
+                    <td>{{ pago.fechaPago || 'Pendiente' }}</td>
+                    <td>{{ pago.estado }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+    @if (seccionActiva === 'pagos') {
+      <header class="cabecera-admin">
+        <div>
+          <h1>Gestión de Pagos</h1>
+          <p class="contador-eventos">{{ pagosFiltrados.length }} pagos registrados</p>
+        </div>
+      </header>
+
+      <section class="panel-usuarios">
+        <div class="herramientas-usuarios">
+          <label class="busqueda-usuarios">
+            <input
+              type="text"
+              placeholder="Buscar comprador o referencia..."
+              [(ngModel)]="busquedaPago"
+            />
+          </label>
+
+          <select class="filtro-usuarios" [(ngModel)]="filtroEstadoPago">
+            <option value="todos">Todos los estados</option>
+            <option value="PENDIENTE">Pendientes</option>
+            <option value="APROBADO">Aprobados</option>
+            <option value="RECHAZADO">Rechazados</option>
+          </select>
+        </div>
+
+        @if (cargandoPagos) {
+          <div class="estado-panel">
+            <div class="spinner"></div>
+            <p>Cargando pagos...</p>
+          </div>
+        } @else if (pagosFiltrados.length === 0) {
+          <div class="estado-panel">
+            <p>No hay pagos para mostrar.</p>
+          </div>
+        } @else {
+          <div class="tabla-usuarios-contenedor">
+            <table class="tabla-usuarios">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Compra</th>
+                  <th>Comprador</th>
+                  <th>Método</th>
+                  <th>Monto</th>
+                  <th>Referencia</th>
+                  <th>Fecha de pago</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (pago of pagosFiltrados; track pago.id) {
+                  <tr>
+                    <td>{{ pago.id }}</td>
+                    <td>{{ pago.compraId }}</td>
+                    <td>{{ pago.comprador }}</td>
+                    <td>{{ pago.metodoPago }}</td>
+                    <td>S/ {{ pago.monto }}</td>
+                    <td>{{ pago.referenciaPago }}</td>
+                    <td>{{ pago.fechaPago || 'Pendiente' }}</td>
+                    <td>{{ pago.estado }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+    @if (seccionActiva === 'entradas') {
+      <header class="cabecera-admin">
+        <div>
+          <h1>Gestión de Entradas</h1>
+          <p class="contador-eventos">{{ entradasFiltradas.length }} entradas registradas</p>
+        </div>
+      </header>
+
+      <section class="panel-usuarios">
+        <div class="herramientas-usuarios">
+          <label class="busqueda-usuarios">
+            <input
+              type="text"
+              placeholder="Buscar código QR, evento o comprador..."
+              [(ngModel)]="busquedaEntrada"
+            />
+          </label>
+
+          <select class="filtro-usuarios" [(ngModel)]="filtroEstadoEntrada">
+            <option value="todos">Todos los estados</option>
+            <option value="EMITIDA">Emitidas</option>
+            <option value="UTILIZADA">Utilizadas</option>
+            <option value="ANULADA">Anuladas</option>
+          </select>
+        </div>
+
+        @if (cargandoEntradas) {
+          <div class="estado-panel">
+            <div class="spinner"></div>
+            <p>Cargando entradas...</p>
+          </div>
+        } @else if (entradasFiltradas.length === 0) {
+          <div class="estado-panel">
+            <p>No hay entradas para mostrar.</p>
+          </div>
+        } @else {
+          <div class="tabla-usuarios-contenedor">
+            <table class="tabla-usuarios">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Código QR</th>
+                  <th>Evento</th>
+                  <th>Comprador</th>
+                  <th>Tipo de entrada</th>
+                  <th>Zona</th>
+                  <th>Emisión</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (entrada of entradasFiltradas; track entrada.id) {
+                  <tr>
+                    <td>{{ entrada.id }}</td>
+                    <td>{{ entrada.codigoQr }}</td>
+                    <td>{{ entrada.evento }}</td>
+                    <td>{{ entrada.comprador }}</td>
+                    <td>{{ entrada.tipoEntrada }}</td>
+                    <td>{{ entrada.zona }}</td>
+                    <td>{{ entrada.fechaEmision }}</td>
+                    <td>{{ entrada.estado }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
     }
   </main>
 </div>
 
 <!-- MODAL REPROGRAMAR EVENTO -->
 @if (mostrarReprogramar) {
-<div class="fondo-modal" (click)="cerrarReprogramar()">
-  <div class="modal-formulario modal-pequeno" (click)="$event.stopPropagation()">
-    <div class="modal-cabecera">
-      <h2>Reprogramar Evento</h2>
-      <button type="button" class="boton-cerrar" (click)="cerrarReprogramar()" aria-label="Cerrar">×</button>
-    </div>
-
-    <div class="divisor-modal"></div>
-    <p class="texto-modal">{{ eventoSeleccionado?.nombreEvento }}</p>
-
-    <form class="formulario-evento" (ngSubmit)="confirmarReprogramar()">
-      <div class="fila-formulario">
-        <div class="campo-formulario">
-          <label for="reprogramarInicio">Nueva fecha de inicio *</label>
-          <input id="reprogramarInicio" type="date" [(ngModel)]="formReprogramar.fechaInicio" name="reprogramarInicio">
-          @if (erroresReprogramar.fechaInicio) {
-          <span class="error-campo">{{ erroresReprogramar.fechaInicio }}</span>
-          }
-        </div>
-
-        <div class="campo-formulario">
-          <label for="reprogramarFin">Nueva fecha de fin *</label>
-          <input id="reprogramarFin" type="date" [(ngModel)]="formReprogramar.fechaFin" name="reprogramarFin">
-          @if (erroresReprogramar.fechaFin) {
-          <span class="error-campo">{{ erroresReprogramar.fechaFin }}</span>
-          }
-        </div>
-      </div>
-
-      @if (erroresReprogramar.general) {
-      <p class="error-general">{{ erroresReprogramar.general }}</p>
-      }
-
-      <div class="acciones-formulario">
-        <button type="button" class="boton-secundario" (click)="cerrarReprogramar()">Cancelar</button>
-        <button type="submit" class="boton-primario" [disabled]="reprogramando">
-          {{ reprogramando ? 'Guardando...' : 'Confirmar Reprogramación' }}
+  <div class="fondo-modal" (click)="cerrarReprogramar()">
+    <div class="modal-formulario modal-pequeno" (click)="$event.stopPropagation()">
+      <div class="modal-cabecera">
+        <h2>Reprogramar Evento</h2>
+        <button
+          type="button"
+          class="boton-cerrar"
+          (click)="cerrarReprogramar()"
+          aria-label="Cerrar"
+        >
+          ×
         </button>
       </div>
-    </form>
+
+      <div class="divisor-modal"></div>
+      <p class="texto-modal">{{ eventoSeleccionado?.nombreEvento }}</p>
+
+      <form class="formulario-evento" (ngSubmit)="confirmarReprogramar()">
+        <div class="fila-formulario">
+          <div class="campo-formulario">
+            <label for="reprogramarInicio">Nueva fecha de inicio *</label>
+            <input
+              id="reprogramarInicio"
+              type="date"
+              [(ngModel)]="formReprogramar.fechaInicio"
+              name="reprogramarInicio"
+            />
+            @if (erroresReprogramar.fechaInicio) {
+              <span class="error-campo">{{ erroresReprogramar.fechaInicio }}</span>
+            }
+          </div>
+
+          <div class="campo-formulario">
+            <label for="reprogramarFin">Nueva fecha de fin *</label>
+            <input
+              id="reprogramarFin"
+              type="date"
+              [(ngModel)]="formReprogramar.fechaFin"
+              name="reprogramarFin"
+            />
+            @if (erroresReprogramar.fechaFin) {
+              <span class="error-campo">{{ erroresReprogramar.fechaFin }}</span>
+            }
+          </div>
+        </div>
+
+        @if (erroresReprogramar.general) {
+          <p class="error-general">{{ erroresReprogramar.general }}</p>
+        }
+
+        <div class="acciones-formulario">
+          <button type="button" class="boton-secundario" (click)="cerrarReprogramar()">
+            Cancelar
+          </button>
+          <button type="submit" class="boton-primario" [disabled]="reprogramando">
+            {{ reprogramando ? 'Guardando...' : 'Confirmar Reprogramación' }}
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
-</div>
 }
 
 <!-- MODAL CONFIRMAR ELIMINACIÓN -->
 @if (mostrarConfirmarEliminar) {
-<div class="fondo-modal" (click)="cancelarEliminar()">
-  <div class="modal-formulario modal-pequeno" (click)="$event.stopPropagation()">
-    <div class="modal-cabecera">
-      <h2>Eliminar Evento</h2>
-      <button type="button" class="boton-cerrar" (click)="cancelarEliminar()" aria-label="Cerrar">×</button>
-    </div>
+  <div class="fondo-modal" (click)="cancelarEliminar()">
+    <div class="modal-formulario modal-pequeno" (click)="$event.stopPropagation()">
+      <div class="modal-cabecera">
+        <h2>Eliminar Evento</h2>
+        <button type="button" class="boton-cerrar" (click)="cancelarEliminar()" aria-label="Cerrar">
+          ×
+        </button>
+      </div>
 
-    <div class="divisor-modal"></div>
+      <div class="divisor-modal"></div>
 
-    <p class="texto-modal">
-      ¿Está seguro de eliminar el evento "{{ eventoAEliminar?.nombreEvento }}"? Esta acción no se puede deshacer.
-    </p>
+      <p class="texto-modal">
+        ¿Está seguro de eliminar el evento "{{ eventoAEliminar?.nombreEvento }}"? Esta acción no se
+        puede deshacer.
+      </p>
 
-    @if (errorEliminar) {
-    <p class="error-general">{{ errorEliminar }}</p>
-    }
+      @if (errorEliminar) {
+        <p class="error-general">{{ errorEliminar }}</p>
+      }
 
-    <div class="acciones-formulario">
-      <button type="button" class="boton-secundario" (click)="cancelarEliminar()">Cancelar</button>
-      <button type="button" class="boton-peligro" [disabled]="eliminando" (click)="confirmarEliminar()">
-        {{ eliminando ? 'Eliminando...' : 'Eliminar Evento' }}
-      </button>
+      <div class="acciones-formulario">
+        <button type="button" class="boton-secundario" (click)="cancelarEliminar()">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="boton-peligro"
+          [disabled]="eliminando"
+          (click)="confirmarEliminar()"
+        >
+          {{ eliminando ? 'Dando de baja...' : 'Dar de baja Evento' }}
+        </button>
+      </div>
     </div>
   </div>
-</div>
 }
 
 <!-- MODAL CAPACIDAD NO COINCIDE -->
 @if (mostrarAlertaCapacidad) {
-<div class="fondo-modal" (click)="cerrarAlertaCapacidad()">
-  <div class="modal-formulario modal-pequeno" (click)="$event.stopPropagation()">
-    <div class="modal-cabecera">
-      <h2>Capacidad excedida</h2>
-      <button type="button" class="boton-cerrar" (click)="cerrarAlertaCapacidad()" aria-label="Cerrar">×</button>
-    </div>
+  <div class="fondo-modal" (click)="cerrarAlertaCapacidad()">
+    <div class="modal-formulario modal-pequeno" (click)="$event.stopPropagation()">
+      <div class="modal-cabecera">
+        <h2>Capacidad excedida</h2>
+        <button
+          type="button"
+          class="boton-cerrar"
+          (click)="cerrarAlertaCapacidad()"
+          aria-label="Cerrar"
+        >
+          ×
+        </button>
+      </div>
 
-    <div class="divisor-modal"></div>
+      <div class="divisor-modal"></div>
 
-    <p class="texto-modal">{{ mensajeCapacidad }}</p>
-    <p class="texto-modal">Reduce la capacidad de las zonas o aumenta el aforo total en el paso 1.</p>
+      <p class="texto-modal">{{ mensajeCapacidad }}</p>
+      <p class="texto-modal">
+        Reduce la capacidad de las zonas o aumenta el aforo total en el paso 1.
+      </p>
 
-    <div class="acciones-formulario">
-      <button type="button" class="boton-secundario" (click)="irAlAforo()">Cambiar aforo</button>
-      <button type="button" class="boton-primario" (click)="cerrarAlertaCapacidad()">Modificar capacidad</button>
+      <div class="acciones-formulario">
+        <button type="button" class="boton-secundario" (click)="irAlAforo()">Cambiar aforo</button>
+        <button type="button" class="boton-primario" (click)="cerrarAlertaCapacidad()">
+          Modificar capacidad
+        </button>
+      </div>
     </div>
   </div>
-</div>
 }

@@ -1,112 +1,138 @@
 <section class="seccion-hero" id="inicio">
-    <div class="hero-contenido">
-      <div class="insignia-temporada">
-        <span class="punto-insignia"></span>
-        TEMPORADA 2026 — ENTRADAS DISPONIBLES
-      </div>
+  <div class="hero-contenido">
+    <div class="insignia-temporada">
+      <span class="punto-insignia"></span>
+      TEMPORADA 2026 — ENTRADAS DISPONIBLES
+    </div>
 
-      <h1 class="titulo-hero">
-        Tu próxima<br>
-        <span class="acento">experiencia</span><br>
-        empieza aquí.
-      </h1>
+    <h1 class="titulo-hero">
+      Tu próxima<br />
+      <span class="acento">experiencia</span><br />
+      empieza aquí.
+    </h1>
 
-      <p class="descripcion-hero">
-        Conciertos, teatro, deportes, festivales y más. Compra tus entradas de forma rápida, segura y desde
-        cualquier lugar.
-      </p>
+    <p class="descripcion-hero">
+      Conciertos, teatro, deportes, festivales y más. Compra tus entradas de forma rápida, segura y
+      desde cualquier lugar.
+    </p>
 
-      <div class="botones-hero">
-        <a class="btn-primario" href="#eventos">Ver eventos →</a>
-        <a class="btn-secundario" href="#categorias">Explorar categorías</a>
-      </div>
+    <div class="botones-hero">
+      <a class="btn-primario" href="/productos">Ver eventos →</a>
+      <a class="btn-secundario" href="#categorias">Explorar categorías</a>
+    </div>
 
-      <div class="divisor-hero"></div>
+    <div class="divisor-hero"></div>
 
-      <div class="estadisticas">
-        @for (estadistica of estadisticas; track estadistica.etiqueta) {
+    <div class="estadisticas">
+      @for (estadistica of estadisticas; track estadistica.etiqueta) {
         <div class="estadistica">
           <strong class="numero-estadistica">{{ estadistica.numero }}</strong>
           <span class="etiqueta-estadistica">{{ estadistica.etiqueta }}</span>
         </div>
-        }
-      </div>
+      }
     </div>
+  </div>
 
-    <div class="hero-imagen" aria-hidden="true"></div>
-  </section>
+  <div class="hero-imagen" aria-hidden="true"></div>
+</section>
 
-  <section class="seccion-proximos" id="eventos">
-    <div class="encabezado-seccion encabezado-proximos">
-      <div>
-        <span class="etiqueta-seccion azul">PRÓXIMOS EVENTOS</span>
-        <h2 class="titulo-seccion">No te pierdas<br><span class="acento">nada.</span></h2>
-      </div>
-      <div class="controles-carrusel">
-        <button class="btn-carrusel" (click)="slideAnterior()" aria-label="Evento anterior">←</button>
-        <button class="btn-carrusel" (click)="slideSiguiente()" aria-label="Siguiente evento">→</button>
-      </div>
+<section class="seccion-proximos" id="eventos">
+  <div class="encabezado-seccion encabezado-proximos">
+    <div>
+      <span class="etiqueta-seccion azul">PRÓXIMOS EVENTOS</span>
+      <h2 class="titulo-seccion">No te pierdas<br /><span class="acento">nada.</span></h2>
     </div>
+    <div class="controles-carrusel">
+      <button class="btn-carrusel" (click)="slideAnterior()" aria-label="Evento anterior">←</button>
+      <button class="btn-carrusel" (click)="slideSiguiente()" aria-label="Siguiente evento">
+        →
+      </button>
+    </div>
+  </div>
 
-    <div class="carrusel-eventos">
-      @for (evento of eventosVisibles; track evento.id) {
+  <div class="carrusel-eventos">
+    @for (evento of eventosVisibles; track evento.id) {
       <div class="tarjeta-evento-proximo">
-        <div class="imagen-evento-proximo"
-          [style.background]="'linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,.15)), url(' + evento.imagen + ') center/cover no-repeat'">
+        <div
+          class="imagen-evento-proximo"
+          [style.background]="
+            'linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,.15)), url(' +
+            evento.imagen +
+            ') center/cover no-repeat'
+          "
+        >
           <span class="insignia-categoria">{{ evento.categoria }}</span>
         </div>
         <div class="info-evento-proximo">
           <h3>{{ evento.titulo }}</h3>
           <p class="dato-evento">📅 {{ evento.fecha }}</p>
           <p class="dato-evento">📍 {{ evento.lugar }}</p>
-          <button class="btn-comprar" routerLink="/register">Comprar entradas</button>
+          <button class="btn-comprar" [routerLink]="estaLogueado ? '/productos' : '/login'">
+            Comprar entradas
+          </button>
         </div>
       </div>
-      }
-    </div>
-  </section>
+    }
+  </div>
+</section>
 
-  <section class="seccion-categorias" id="categorias">
-    <div class="encabezado-seccion centrado">
-      <span class="etiqueta-seccion azul">CATEGORÍAS</span>
-      <h2 class="titulo-seccion">Encuentra tu tipo<br>de <span class="acento">experiencia.</span></h2>
-    </div>
+<section class="seccion-categorias" id="categorias">
+  <div class="encabezado-seccion centrado">
+    <span class="etiqueta-seccion azul">CATEGORÍAS</span>
+    <h2 class="titulo-seccion">
+      Encuentra tu tipo<br />de <span class="acento">experiencia.</span>
+    </h2>
+  </div>
 
-    <div class="grid-categorias">
-      @for (categoria of categorias; track categoria.nombre) {
-      <div class="tarjeta-categoria"
-        [style.background]="'linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,.15)), url(' + categoria.imagen + ') center/cover no-repeat'">
+  <div class="grid-categorias">
+    @for (categoria of categoriasVisibles; track categoria.nombre) {
+      <div
+        class="tarjeta-categoria"
+        [style.background]="
+          'linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,.15)), url(' +
+          categoria.imagen +
+          ') center/cover no-repeat'
+        "
+      >
         <span class="insignia-cantidad">{{ categoria.cantidadEventos }} eventos</span>
         <div class="contenido-categoria">
           <span class="icono-categoria">{{ categoria.icono }}</span>
           <h3>{{ categoria.nombre }}</h3>
           <p>{{ categoria.descripcion }}</p>
-          <a class="enlace-ver-todos" routerLink="/register">Ver todos →</a>
+          <a
+            class="enlace-ver-todos"
+            [routerLink]="['/productos']"
+            [queryParams]="{ categoria: categoria.nombre }"
+          >
+            Ver todos →
+          </a>
         </div>
       </div>
-      }
-    </div>
-  </section>
+    }
+    <a class="btn-mas-categorias" routerLink="/productos" > Explorar más categorías → </a>
+  </div>
+</section>
 
-  <section class="seccion-nosotros" id="sobre-nosotros">
-    <div class="contenido-nosotros">
-      <span class="etiqueta-seccion rosa">SOBRE NOSOTROS</span>
-      <h2 class="titulo-seccion">La plataforma que<br><span class="acento rosa">conecta</span> personas con
-        momentos únicos.</h2>
-      <p>
-        STYKET nació con la misión de simplificar el acceso a la cultura y el entretenimiento. Desde un
-        concierto íntimo hasta un estadio lleno, ponemos las entradas en tus manos en minutos.
-      </p>
-      <p>
-        Operamos en más de 15 ciudades del Perú y expandiéndonos a toda Latinoamérica. Nuestro módulo de
-        gestión permite a organizadores crear, publicar y administrar eventos con total control.
-      </p>
-    </div>
-    <div class="imagen-nosotros" aria-hidden="true"></div>
-  </section>
+<section class="seccion-nosotros" id="sobre-nosotros">
+  <div class="contenido-nosotros">
+    <span class="etiqueta-seccion rosa">SOBRE NOSOTROS</span>
+    <h2 class="titulo-seccion">
+      La plataforma que<br /><span class="acento rosa">conecta</span> personas con momentos únicos.
+    </h2>
+    <p>
+      STYKET nació con la misión de simplificar el acceso a la cultura y el entretenimiento. Desde
+      un concierto íntimo hasta un estadio lleno, ponemos las entradas en tus manos en minutos.
+    </p>
+    <p>
+      Operamos en más de 15 ciudades del Perú y expandiéndonos a toda Latinoamérica. Nuestro módulo
+      de gestión permite a organizadores crear, publicar y administrar eventos con total control.
+    </p>
+  </div>
+  <div class="imagen-nosotros" aria-hidden="true"></div>
+</section>
 
-  <section class="seccion-cta">
-    <h2 class="titulo-cta">¿Listo para vivir la <span class="acento">experiencia</span>?</h2>
-    <p>Regístrate gratis y accede a los mejores eventos antes que nadie.</p>
-    <a class="btn-primario" routerLink="/register">Crear cuenta gratis →</a>
-  </section>
+<section class="seccion-cta">
+  <h2 class="titulo-cta">¿Listo para vivir la <span class="acento">experiencia</span>?</h2>
+  <p>Regístrate gratis y accede a los mejores eventos antes que nadie.</p>
+  <a class="btn-primario" routerLink="/register">Crear cuenta gratis →</a>
+</section>

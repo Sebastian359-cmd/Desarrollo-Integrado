@@ -66,8 +66,7 @@ public class EventoController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarEvento(
-            @PathVariable Long id) {
+    public ResponseEntity<Void> eliminarEvento(@PathVariable Long id) {
 
         boolean eliminado = eventoService.eliminarEvento(id);
 

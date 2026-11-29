@@ -1320,3 +1320,35 @@
   text-align: center;
   font-size: 12px;
 }
+
+/* Eventos finalizados en blanco y negro */
+.tarjeta-evento.evento-finalizado .imagen-evento img,
+.tarjeta-evento.evento-finalizado .imagen-marcador,
+.tarjeta-evento.evento-finalizado .info-evento {
+  filter: grayscale(100%);
+  opacity: 0.75;
+}
+
+/* Franja diagonal de evento finalizado */
+.imagen-evento {
+  position: relative;
+  overflow: hidden;
+}
+
+.cinta-finalizado {
+  position: absolute;
+  top: 42%;
+  left: -15%;
+  width: 130%;
+  padding: 10px 0;
+  background: rgba(35, 35, 35, 0.92);
+  color: #fff;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  transform: rotate(-12deg);
+  z-index: 5;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}

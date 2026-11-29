@@ -31,13 +31,16 @@ public class Evento {
 
     private String descripcion;
 
+    @Enumerated(EnumType.STRING)
+    private EstadoEvento estado = EstadoEvento.PROGRAMADO;
+
     // Constructor vacío
     public Evento() {
     }
 
     // Constructor con parámetros
-    public Evento(Long id, String nombreEvento, LocalDate fechaInicio, LocalDate fechaFin, 
-                  String lugar, String tipoEvento, Integer aforo, String imagen, String descripcion) {
+    public Evento(Long id, String nombreEvento, LocalDate fechaInicio, LocalDate fechaFin,
+            String lugar, String tipoEvento, Integer aforo, String imagen, String descripcion) {
         this.id = id;
         this.nombreEvento = nombreEvento;
         this.fechaInicio = fechaInicio;
@@ -122,5 +125,12 @@ public class Evento {
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
     }
+
+    public EstadoEvento getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoEvento estado) {
+        this.estado = estado;
+    }
 }
-    
