@@ -24,6 +24,7 @@
       <span>{{ usuario.nombre }} ▼</span>
       @if (mostrarDropdown) {
       <div class="dropdown">
+        <a routerLink="/mis-compras" (click)="mostrarDropdown = false; $event.stopPropagation()">Mis compras</a>
         <button (click)="cerrarSesion()">Cerrar sesión</button>
       </div>
       }

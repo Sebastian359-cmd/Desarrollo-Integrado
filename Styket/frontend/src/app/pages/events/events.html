@@ -66,9 +66,9 @@
     <div class="tarjeta-compra">
       <div class="compra-cabecera">
         <div>
-          @if (e.precio != null) {
+          @if (precioDesde() != null) {
           <small class="desde">Entradas desde</small>
-          <div class="precio"><span class="moneda">S/</span>{{ e.precio }}<span class="decimales">.00</span></div>
+          <div class="precio"><span class="moneda">S/</span>{{ entero(precioDesde()) }}<span class="decimales">{{ decimales(precioDesde()) }}</span></div>
           } @else {
           <small class="desde">Entradas</small>
           <div class="precio">Disponibles</div>
@@ -83,6 +83,27 @@
 
       <p class="disponibilidad"><span class="punto-verde"></span> Aforo: {{ e.aforo }} personas</p>
 
+      @if (!usuarioActual()) {
+      <p class="aviso-entradas">Inicia sesión para ver las zonas y precios disponibles.</p>
+      } @else if (cargandoEntradas()) {
+      <p class="aviso-entradas">Cargando entradas...</p>
+      } @else if (opciones().length === 0) {
+      <p class="aviso-entradas">Este evento aún no tiene entradas a la venta.</p>
+      } @else {
+      <div class="zonas">
+        @for (opcion of opciones(); track opcion.id) {
+        <button type="button" class="zona" [class.seleccionada]="opcion.id === opcionSeleccionada()?.id"
+          (click)="seleccionarOpcion(opcion)">
+          <span>
+            <strong>{{ opcion.zona?.nombre || opcion.nombre }}</strong>
+            <small>{{ opcion.etapa || opcion.nombre }}</small>
+          </span>
+          <span class="zona-precio">S/ {{ opcion.precio | number: "1.2-2" }}</span>
+        </button>
+        }
+      </div>
+      }
+
       <div class="fila-cantidad">
         <span>Cantidad</span>
         <div class="contador">
@@ -93,14 +114,16 @@
         </div>
       </div>
 
-      @if (total(e) != null) {
+      @if (total() != null) {
       <div class="fila-total">
         <span>Total</span>
-        <strong>S/ {{ total(e) }}.00</strong>
+        <strong>S/ {{ total() | number: "1.2-2" }}</strong>
       </div>
       }
 
-      <button class="btn-comprar-grande" (click)="comprar(e)">Comprar entradas →</button>
+      <button class="btn-comprar-grande" (click)="comprar()">
+        {{ usuarioActual() ? 'Comprar entradas →' : 'Inicia sesión para comprar →' }}
+      </button>
       <p class="nota-segura">Compra segura y confirmación inmediata</p>
 
       @if (mensaje) {
@@ -135,6 +158,167 @@
     }
   </div>
 </section>
+}
+
+<!-- CHECKOUT: compra simulada -->
+@if (pasoCheckout()) {
+<div class="fondo-checkout" (click)="cerrarCheckout()">
+  <div class="modal-checkout" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+    aria-labelledby="titulo-checkout">
+
+    @if (pasoCheckout() === 'pago') {
+    <header class="checkout-cabecera">
+      <div>
+        <span class="etiqueta">Pago seguro</span>
+        <h2 id="titulo-checkout">Finaliza tu compra</h2>
+      </div>
+      <button type="button" class="checkout-cerrar" (click)="cerrarCheckout()" aria-label="Cerrar">×</button>
+    </header>
+
+    <div class="checkout-resumen">
+      <div>
+        <strong>{{ e.nombreEvento }}</strong>
+        <small>{{ opcionSeleccionada()?.zona?.nombre }} · {{ opcionSeleccionada()?.etapa }} · {{ cantidad }}
+          entrada{{ cantidad === 1 ? '' : 's' }}</small>
+      </div>
+      <span class="checkout-total">S/ {{ total() | number: '1.2-2' }}</span>
+    </div>
+
+    <p class="checkout-subtitulo">Elige tu método de pago</p>
+    <div class="metodos-pago">
+      @for (m of metodos; track m.id) {
+      <button type="button" class="metodo" [class.activo]="metodoPago() === m.id" (click)="elegirMetodo(m.id)">
+        <span class="metodo-icono" [attr.data-metodo]="m.id">
+          @switch (m.id) {
+          @case ('TARJETA') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          }
+          @case ('YAPE') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="6" y="2" width="12" height="20" rx="2"></rect>
+            <line x1="11" y1="18" x2="13" y2="18"></line>
+          </svg>
+          }
+          @default {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-7 10 7"></path>
+          </svg>
+          }
+          }
+        </span>
+        <strong>{{ m.nombre }}</strong>
+        <small>{{ m.detalle }}</small>
+      </button>
+      }
+    </div>
+
+    <form class="form-pago" (ngSubmit)="confirmarPago(e)" novalidate>
+      @switch (metodoPago()) {
+      @case ('TARJETA') {
+      <label class="campo-pago">
+        <span>Titular de la tarjeta</span>
+        <input name="titular" [(ngModel)]="pago.titular" placeholder="Como aparece en la tarjeta" autocomplete="off">
+        @if (erroresPago().titular) { <em>{{ erroresPago().titular }}</em> }
+      </label>
+      <label class="campo-pago">
+        <span>Número de tarjeta</span>
+        <input name="numeroTarjeta" [(ngModel)]="pago.numeroTarjeta" (input)="formatearTarjeta()"
+          placeholder="0000 0000 0000 0000" inputmode="numeric" autocomplete="off">
+        @if (erroresPago().numeroTarjeta) { <em>{{ erroresPago().numeroTarjeta }}</em> }
+      </label>
+      <div class="fila-pago">
+        <label class="campo-pago">
+          <span>Vencimiento</span>
+          <input name="vencimiento" [(ngModel)]="pago.vencimiento" (input)="formatearVencimiento()" placeholder="MM/AA"
+            inputmode="numeric" autocomplete="off">
+          @if (erroresPago().vencimiento) { <em>{{ erroresPago().vencimiento }}</em> }
+        </label>
+        <label class="campo-pago">
+          <span>CVV</span>
+          <input name="cvv" [(ngModel)]="pago.cvv" placeholder="123" maxlength="4" inputmode="numeric"
+            type="password" autocomplete="off">
+          @if (erroresPago().cvv) { <em>{{ erroresPago().cvv }}</em> }
+        </label>
+      </div>
+      }
+      @case ('YAPE') {
+      <p class="nota-metodo">Abre tu app de Yape o Plin, genera el código de aprobación y escríbelo aquí.</p>
+      <label class="campo-pago">
+        <span>Celular</span>
+        <input name="celular" [(ngModel)]="pago.celular" placeholder="987654321" maxlength="9" inputmode="numeric"
+          autocomplete="off">
+        @if (erroresPago().celular) { <em>{{ erroresPago().celular }}</em> }
+      </label>
+      <label class="campo-pago">
+        <span>Código de aprobación</span>
+        <input name="codigoAprobacion" [(ngModel)]="pago.codigoAprobacion" placeholder="6 dígitos" maxlength="6"
+          inputmode="numeric" autocomplete="off">
+        @if (erroresPago().codigoAprobacion) { <em>{{ erroresPago().codigoAprobacion }}</em> }
+      </label>
+      }
+      @case ('PAGOEFECTIVO') {
+      <p class="nota-metodo">Se generará un código CIP para pagar en banca móvil, agentes o bodegas.</p>
+      <label class="campo-pago">
+        <span>DNI</span>
+        <input name="dni" [(ngModel)]="pago.dni" placeholder="12345678" maxlength="8" inputmode="numeric"
+          autocomplete="off">
+        @if (erroresPago().dni) { <em>{{ erroresPago().dni }}</em> }
+      </label>
+      <label class="campo-pago">
+        <span>Correo para el comprobante</span>
+        <input name="correo" type="email" [(ngModel)]="pago.correo" placeholder="tucorreo@ejemplo.com"
+          autocomplete="off">
+        @if (erroresPago().correo) { <em>{{ erroresPago().correo }}</em> }
+      </label>
+      }
+      }
+
+      @if (errorCheckout()) {
+      <p class="error-checkout">{{ errorCheckout() }}</p>
+      }
+
+      <button type="submit" class="btn-comprar-grande" [disabled]="procesando()">
+        {{ procesando() ? 'Procesando pago...' : 'Pagar S/ ' + (total() | number: '1.2-2') }}
+      </button>
+      <p class="nota-segura">Pago simulado: no se realiza ningún cargo real.</p>
+    </form>
+    }
+
+    @if (pasoCheckout() === 'exito' && compraFinal(); as c) {
+    <div class="checkout-exito">
+      <div class="exito-icono">✓</div>
+      <h2 id="titulo-checkout">¡Compra confirmada!</h2>
+      <p class="exito-texto">{{ c.evento }} · {{ c.zona }}</p>
+
+      <dl class="exito-datos">
+        <div><dt>Referencia</dt><dd>{{ c.referencia }}</dd></div>
+        <div><dt>Método</dt><dd>{{ nombreMetodo(c.metodo) }}</dd></div>
+        <div><dt>Total pagado</dt><dd>S/ {{ c.total | number: '1.2-2' }}</dd></div>
+      </dl>
+
+      <div class="exito-qrs">
+        @for (entrada of entradasEmitidas(); track entrada.id; let i = $index) {
+        <figure class="qr-entrada">
+          <app-qr-code [valor]="entrada.codigoQr" />
+          <figcaption>
+            <strong>Entrada {{ i + 1 }}</strong>
+            <span class="estado-disponible">Disponible</span>
+          </figcaption>
+        </figure>
+        }
+      </div>
+
+      <div class="exito-acciones">
+        <button type="button" class="btn-secundario-checkout" (click)="cerrarCheckout()">Seguir explorando</button>
+        <button type="button" class="btn-comprar-grande" (click)="irAMisCompras()">Ver mis compras →</button>
+      </div>
+    </div>
+    }
+  </div>
+</div>
 }
 
 }

@@ -24,7 +24,8 @@
     </div>
 
     <nav class="sidebar-nav">
-      <div class="nav-item deshabilitado" aria-disabled="true">
+      <div class="nav-item" [class.activo]="seccionActiva === 'dashboard'"
+        (click)="seccionActiva = 'dashboard'; vista = 'lista'">
         <svg class="i18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <rect x="3" y="3" width="7" height="9" rx="1"></rect>
           <rect x="14" y="3" width="7" height="5" rx="1"></rect>
@@ -92,6 +93,12 @@
   </aside>
 
   <main class="contenido-admin">
+
+    <!-- DASHBOARD -->
+    @if (seccionActiva === 'dashboard') {
+    <app-dashboard (crearEvento)="seccionActiva = 'eventos'; abrirCrear()"
+      (verEventos)="seccionActiva = 'eventos'; vista = 'lista'" />
+    }
 
     <!-- LISTA DE EVENTOS -->
     @if (seccionActiva === 'eventos' && vista === 'lista') {

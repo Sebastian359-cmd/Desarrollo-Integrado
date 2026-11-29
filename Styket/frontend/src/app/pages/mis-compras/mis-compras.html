@@ -1,0 +1,246 @@
+<section class="cabecera">
+  <div class="cabecera-contenido">
+    <span class="etiqueta">Mi cuenta</span>
+    <h1>Mis <span class="acento">compras</span></h1>
+    <p>Hola {{ usuario?.nombre }}, aquí tienes tus entradas, sus códigos QR y el historial de todo lo que compraste.</p>
+  </div>
+
+  <div class="resumen">
+    <div class="tarjeta-resumen">
+      <span class="icono-resumen rosa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+      </span>
+      <div>
+        <strong>{{ resumen().compras }}</strong>
+        <small>Compras realizadas</small>
+      </div>
+    </div>
+    <div class="tarjeta-resumen">
+      <span class="icono-resumen morado">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z"></path>
+        </svg>
+      </span>
+      <div>
+        <strong>{{ resumen().entradas }}</strong>
+        <small>Entradas emitidas</small>
+      </div>
+    </div>
+    <div class="tarjeta-resumen">
+      <span class="icono-resumen azul">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <line x1="12" y1="1" x2="12" y2="23"></line>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+      </span>
+      <div>
+        <strong>S/ {{ resumen().invertido | number: '1.2-2' }}</strong>
+        <small>Total invertido</small>
+      </div>
+    </div>
+    <div class="tarjeta-resumen">
+      <span class="icono-resumen verde">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+      </span>
+      <div>
+        <strong class="texto-largo">{{ resumen().proximo?.nombreEvento || 'Sin eventos próximos' }}</strong>
+        <small>{{ resumen().proximo ? 'Próximo · ' + fecha(resumen().proximo?.fechaInicio) : 'Próximo evento' }}</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contenido">
+  <div class="herramientas">
+    <div class="pestanas" role="tablist">
+      <button type="button" [class.activa]="filtro() === 'todas'" (click)="filtro.set('todas')">Todas</button>
+      <button type="button" [class.activa]="filtro() === 'proximas'" (click)="filtro.set('proximas')">Próximos
+        eventos</button>
+      <button type="button" [class.activa]="filtro() === 'pasadas'" (click)="filtro.set('pasadas')">Eventos
+        pasados</button>
+    </div>
+    <label class="buscador">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" placeholder="Buscar por evento o referencia..." [ngModel]="busqueda()"
+        (ngModelChange)="busqueda.set($event)" aria-label="Buscar compra">
+    </label>
+  </div>
+
+  <h2 class="titulo-seccion">Historial de compras</h2>
+
+  @if (cargando()) {
+  <div class="estado">
+    <div class="spinner"></div>
+    <p>Cargando tus compras...</p>
+  </div>
+  } @else if (error()) {
+  <div class="estado">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn-principal" (click)="cargar()">Reintentar</button>
+  </div>
+  } @else if (compras().length === 0) {
+  <div class="estado vacio">
+    <div class="icono-vacio">🎟️</div>
+    <h3>Aún no tienes compras</h3>
+    <p>Cuando compres entradas aparecerán aquí junto con sus códigos QR.</p>
+    <a class="btn-principal" routerLink="/productos">Explorar eventos →</a>
+  </div>
+  } @else if (comprasFiltradas().length === 0) {
+  <div class="estado">
+    <p>No hay compras que coincidan con el filtro.</p>
+  </div>
+  } @else {
+  <ol class="historial">
+    @for (c of comprasFiltradas(); track c.compra.id) {
+    <li class="compra" [class.abierta]="estaAbierta(c.compra.id)">
+      <span class="punto-linea" aria-hidden="true"></span>
+
+      <article class="tarjeta-compra">
+        <button type="button" class="compra-cabecera" (click)="alternar(c.compra.id)"
+          [attr.aria-expanded]="estaAbierta(c.compra.id)">
+          <div class="miniatura" [style.background-image]="'url(' + imagenDe(c.evento) + ')'">
+            <span class="fecha-evento">
+              <strong>{{ dia(c.evento?.fechaInicio) }}</strong>
+              <small>{{ mes(c.evento?.fechaInicio) }}</small>
+            </span>
+          </div>
+
+          <div class="compra-info">
+            <span class="tipo-evento">{{ c.evento?.tipoEvento || 'Evento' }}</span>
+            <h3>{{ c.evento?.nombreEvento || 'Evento no disponible' }}</h3>
+            <p class="datos">
+              <span>📍 {{ c.evento?.lugar || '—' }}</span>
+              <span>🎫 {{ c.cantidad }} entrada{{ c.cantidad === 1 ? '' : 's' }}</span>
+            </p>
+            <p class="meta">Comprado el {{ fecha(c.compra.fechaCompra, true) }} · Ref. {{ c.compra.referencia }}</p>
+          </div>
+
+          <div class="compra-lado">
+            <span class="estado-compra" [class]="'estado-compra ' + estadoCompra(c).clase">{{ estadoCompra(c).texto
+              }}</span>
+            <strong class="monto">S/ {{ c.compra.total | number: '1.2-2' }}</strong>
+            <span class="chevron" aria-hidden="true">⌄</span>
+          </div>
+        </button>
+
+        @if (estaAbierta(c.compra.id)) {
+        <div class="compra-detalle">
+          <div class="detalle-grid">
+            <div class="detalle-bloque">
+              <h4>Detalle de la compra</h4>
+              <table class="tabla-detalle">
+                <thead>
+                  <tr>
+                    <th>Zona / Tipo</th>
+                    <th>Cant.</th>
+                    <th>P. unit.</th>
+                    <th>Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (d of c.detalles; track d.detalle.id) {
+                  <tr>
+                    <td>
+                      <strong>{{ d.detalle.tipoEntrada?.zona?.nombre || '—' }}</strong>
+                      <small>{{ d.detalle.tipoEntrada?.etapa || d.detalle.tipoEntrada?.nombre }}</small>
+                    </td>
+                    <td>{{ d.detalle.cantidad }}</td>
+                    <td>S/ {{ d.detalle.precioUnitario | number: '1.2-2' }}</td>
+                    <td>S/ {{ d.detalle.subtotal | number: '1.2-2' }}</td>
+                  </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3">Total</td>
+                    <td>S/ {{ c.compra.total | number: '1.2-2' }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div class="detalle-bloque">
+              <h4>Pago</h4>
+              <dl class="datos-pago">
+                <div><dt>Método</dt><dd>{{ nombreMetodo(c.pago?.metodoPago) }}</dd></div>
+                <div><dt>Estado</dt><dd>{{ c.pago?.estado || 'Sin pago' }}</dd></div>
+                <div><dt>Referencia</dt><dd>{{ c.pago?.referenciaPago || '—' }}</dd></div>
+                <div><dt>Fecha</dt><dd>{{ fecha(c.pago?.fechaPago, true) }}</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <h4 class="titulo-entradas">Tus entradas</h4>
+          @if (!esPagada(c)) {
+          <p class="sin-entradas">Esta compra no tiene un pago confirmado, por eso aún no tiene entradas emitidas.</p>
+          } @else {
+          <div class="entradas">
+            @for (d of c.detalles; track d.detalle.id) {
+            @for (entrada of d.entradas; track entrada.id; let i = $index) {
+            <button type="button" class="entrada" (click)="ampliar(entrada, c, d, i + 1)"
+              [attr.aria-label]="'Ver QR de la entrada ' + (i + 1)">
+              <div class="entrada-qr">
+                <app-qr-code [valor]="entrada.codigoQr" />
+              </div>
+              <div class="entrada-info">
+                <span class="badge" [class]="'badge ' + estadoEntrada(entrada).clase">{{ estadoEntrada(entrada).texto
+                  }}</span>
+                <strong>Entrada {{ i + 1 }} · {{ d.detalle.tipoEntrada?.zona?.nombre }}</strong>
+                <small>Código {{ codigoCorto(entrada.codigoQr) }}</small>
+                <small>Emitida {{ fecha(entrada.fechaEmision) }}</small>
+              </div>
+            </button>
+            }
+            }
+          </div>
+          }
+        </div>
+        }
+      </article>
+    </li>
+    }
+  </ol>
+  }
+</section>
+
+<!-- QR AMPLIADO -->
+@if (entradaAmpliada(); as sel) {
+<div class="fondo-modal" (click)="cerrarAmpliada()">
+  <div class="ticket" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <button type="button" class="cerrar-modal" (click)="cerrarAmpliada()" aria-label="Cerrar">×</button>
+    <div class="ticket-superior" [style.background-image]="'linear-gradient(180deg, rgba(11,11,17,.2), #13121a), url(' + imagenDe(sel.compra.evento) + ')'">
+      <span class="tipo-evento">{{ sel.compra.evento?.tipoEvento }}</span>
+      <h3>{{ sel.compra.evento?.nombreEvento }}</h3>
+      <p>{{ fecha(sel.compra.evento?.fechaInicio) }} · {{ sel.compra.evento?.lugar }}</p>
+    </div>
+    <div class="ticket-corte" aria-hidden="true"></div>
+    <div class="ticket-inferior">
+      <div class="ticket-qr">
+        <app-qr-code [valor]="sel.entrada.codigoQr" />
+      </div>
+      <span class="badge" [class]="'badge ' + estadoEntrada(sel.entrada).clase">{{ estadoEntrada(sel.entrada).texto
+        }}</span>
+      <dl class="ticket-datos">
+        <div><dt>Entrada</dt><dd>N.º {{ sel.numero }}</dd></div>
+        <div><dt>Zona</dt><dd>{{ sel.detalle.detalle.tipoEntrada?.zona?.nombre }}</dd></div>
+        <div><dt>Etapa</dt><dd>{{ sel.detalle.detalle.tipoEntrada?.etapa || '—' }}</dd></div>
+        <div><dt>Referencia</dt><dd>{{ sel.compra.compra.referencia }}</dd></div>
+      </dl>
+      <p class="codigo-completo">{{ sel.entrada.codigoQr }}</p>
+      <p class="nota-ticket">Presenta este código QR en el ingreso del evento.</p>
+    </div>
+  </div>
+</div>
+}

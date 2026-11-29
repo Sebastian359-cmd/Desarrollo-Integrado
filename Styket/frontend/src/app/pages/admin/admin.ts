@@ -9,6 +9,7 @@ import { EventoService } from '../../services/evento.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { ZonaService } from '../../services/zona.service';
 import { TipoEntradaService } from '../../services/tipoEntrada.service';
+import { Dashboard } from './dashboard/dashboard';
 
 interface EventoFormulario {
   nombreEvento: string;
@@ -66,7 +67,7 @@ const FORMULARIO_VACIO: EventoFormulario = {
 const NOMBRES_ETAPAS: EtapaVenta['nombre'][] = ['Preventa', 'Regular', 'Última etapa'];
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, Dashboard],
   selector: 'app-admin',
   styleUrl: './admin.css',
   templateUrl: './admin.html',
@@ -95,7 +96,7 @@ export class Admin implements OnInit {
 
   sidebarAbierta = false;
   mensajeExito: string | null = null;
-  seccionActiva: 'eventos' | 'usuarios' = 'eventos';
+  seccionActiva: 'dashboard' | 'eventos' | 'usuarios' = 'dashboard';
   private temporizadorMensaje: ReturnType<typeof setTimeout> | null = null;
 
   vista: 'lista' | 'crear' = 'lista';

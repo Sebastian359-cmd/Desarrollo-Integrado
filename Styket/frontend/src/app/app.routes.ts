@@ -6,6 +6,7 @@ import { Register } from './pages/register/register';
 import { Admin } from './pages/admin/admin';
 import { Events } from './pages/events/events';
 import { Productos } from './pages/productos/productos';
+import { MisCompras } from './pages/mis-compras/mis-compras';
 import { Layout } from './shared/layout/layout';
 import { authGuard } from './guards/auth.guard';
 
@@ -17,6 +18,7 @@ export const routes: Routes = [
       { path: '', component: Home, pathMatch: 'full' },
       { path: 'eventos', component: Events },
       { path: 'productos', component: Productos },
+      { path: 'mis-compras', component: MisCompras },
     ],
   },
   { path: 'login', component: Login },

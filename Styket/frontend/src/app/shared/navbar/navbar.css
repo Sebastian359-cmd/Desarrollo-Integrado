@@ -122,6 +122,20 @@
   background: rgba(240, 48, 160, 0.1);
 }
 
+.dropdown a {
+  display: block;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  color: #e8e6e0;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.dropdown a:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
 @media (max-width: 640px) {
   .barra-navegacion {
     flex-wrap: wrap;
