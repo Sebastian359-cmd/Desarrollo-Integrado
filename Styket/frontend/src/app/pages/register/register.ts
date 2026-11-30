@@ -30,7 +30,7 @@ export class Register {
 
   registrando: boolean = false;
 
-  private apiUrl = 'http://localhost:8080/api/usuarios';
+  private apiUrl = 'https://styket-backend.onrender.com/api/usuarios';
 
   constructor(
     private router: Router,

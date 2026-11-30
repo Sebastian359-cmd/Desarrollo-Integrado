@@ -5,7 +5,7 @@ import { Evento } from '../models/evento.model';
 
 @Injectable({ providedIn: 'root' })
 export class EventoService {
-  private readonly apiUrl = 'http://localhost:8080/api/eventos';
+  private readonly apiUrl = 'https://styket-backend.onrender.com/api/eventos';
 
   constructor(private http: HttpClient) {}
 

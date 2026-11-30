@@ -5,7 +5,7 @@ import { Zona } from '../models/zona.model';
 
 @Injectable({ providedIn: 'root' })
 export class ZonaService {
-  private readonly apiUrl = 'http://localhost:8080/api/zonas';
+  private readonly apiUrl = 'https://styket-backend.onrender.com/api/zonas';
 
   constructor(private http: HttpClient) {}
 

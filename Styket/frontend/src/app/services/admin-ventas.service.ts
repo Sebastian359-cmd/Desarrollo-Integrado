@@ -42,7 +42,7 @@ export interface EntradaAdmin {
 })
 export class AdminVentasService {
 
-  private apiUrl = 'http://localhost:8080/api/admin/ventas';
+  private apiUrl = 'https://styket-backend.onrender.com/api/admin/ventas';
 
   constructor(private http: HttpClient) {}
 

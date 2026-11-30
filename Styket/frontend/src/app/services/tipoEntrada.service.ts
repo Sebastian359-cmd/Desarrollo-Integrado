@@ -5,7 +5,7 @@ import { TipoEntrada } from '../models/tipoEntrada';
 
 @Injectable({ providedIn: 'root' })
 export class TipoEntradaService {
-  private readonly apiUrl = 'http://localhost:8080/api/tipos-entrada';
+  private readonly apiUrl = 'https://styket-backend.onrender.com/api/tipos-entrada';
 
   constructor(private http: HttpClient) {}
 

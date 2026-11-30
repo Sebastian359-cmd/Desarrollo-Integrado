@@ -6,7 +6,7 @@ import { Compra, DetalleCompra, Entrada, Pago, TipoEntradaCompra } from '../mode
 // Consume los endpoints de compra, detalle, pago y entradas que ya existen en el backend.
 @Injectable({ providedIn: 'root' })
 export class CompraService {
-  private readonly api = 'http://localhost:8080/api';
+  private readonly api = 'https://styket-backend.onrender.com/api';
 
   constructor(private http: HttpClient) {}
 

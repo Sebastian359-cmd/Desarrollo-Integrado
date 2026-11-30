@@ -29,7 +29,7 @@ export class Login {
   private router = inject(Router);
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:8080/api/usuarios';
+  private apiUrl = 'https://styket-backend.onrender.com/api/usuarios';
 
   correo: string = '';
   contrasena: string = '';
