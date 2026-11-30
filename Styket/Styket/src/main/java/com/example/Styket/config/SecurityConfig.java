@@ -37,8 +37,7 @@ public class SecurityConfig {
 
         if (keyBytes.length < 32) {
             throw new IllegalStateException(
-                "La clave JWT debe tener al menos 32 bytes."
-            );
+                    "La clave JWT debe tener al menos 32 bytes.");
         }
 
         return new SecretKeySpec(keyBytes, "HmacSHA256");
@@ -62,14 +61,12 @@ public class SecurityConfig {
 
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
-        JwtGrantedAuthoritiesConverter authoritiesConverter =
-                new JwtGrantedAuthoritiesConverter();
+        JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
 
         authoritiesConverter.setAuthoritiesClaimName("roles");
         authoritiesConverter.setAuthorityPrefix("ROLE_");
 
-        JwtAuthenticationConverter converter =
-                new JwtAuthenticationConverter();
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
 
         converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
 
@@ -79,85 +76,79 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            JwtAuthenticationConverter jwtAuthenticationConverter
-    ) throws Exception {
+            JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
 
         http
-            .cors(Customizer.withDefaults())
-            .csrf(csrf -> csrf.disable())
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
-            .authorizeHttpRequests(auth -> auth
+                .cors(Customizer.withDefaults())
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
 
-                // Swagger
-                .requestMatchers(
-                    "/swagger-ui/**",
-                    "/swagger-ui.html",
-                    "/v3/api-docs/**"
-                ).permitAll()
+                        // Swagger
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**")
+                        .permitAll()
 
-                // Inicio de sesión y registro
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/usuarios/login",
-                    "/api/usuarios"
-                ).permitAll()
+                        // Inicio de sesión y registro
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/usuarios/login",
+                                "/api/usuarios")
+                        .permitAll()
 
-                // Consultar eventos sin iniciar sesión
-                .requestMatchers(
-                    HttpMethod.GET,
-                    "/api/eventos",
-                    "/api/eventos/**"
-                ).permitAll()
+                        // Consultar eventos sin iniciar sesión
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/eventos",
+                                "/api/eventos/**")
+                        .permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/zonas",
+                                "/api/zonas/**")
+                        .permitAll()
 
-                // El resto de operaciones de eventos requiere ADMIN
-                .requestMatchers("/api/eventos/**").hasRole("ADMIN")
+                        // El resto de operaciones de eventos requiere ADMIN
+                        .requestMatchers("/api/eventos/**").hasRole("ADMIN")
 
-                // Consultar y administrar usuarios requiere ADMIN
-                .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
+                        // Consultar y administrar usuarios requiere ADMIN
+                        .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
 
-                // Todo lo demás requiere autenticación
-                .anyRequest().authenticated()
-            )
-            .oauth2ResourceServer(oauth2 -> oauth2
-                .jwt(jwt -> jwt
-                    .jwtAuthenticationConverter(jwtAuthenticationConverter)
-                )
-            );
+                        // Todo lo demás requiere autenticación
+                        .anyRequest().authenticated())
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(jwt -> jwt
+                                .jwtAuthenticationConverter(jwtAuthenticationConverter)));
 
         return http.build();
     }
 
-@Bean
-public CorsConfigurationSource corsConfigurationSource() {
-    CorsConfiguration configuration = new CorsConfiguration();
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
 
-    configuration.setAllowedOrigins(
-        java.util.List.of(
-            "http://localhost:4200",
-            "https://styket.vercel.app"
-        )
-    );
+        configuration.setAllowedOrigins(
+                java.util.List.of(
+                        "http://localhost:4200",
+                        "https://styket.vercel.app"));
 
-    configuration.setAllowedMethods(
-        java.util.List.of(
-            "GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"
-        )
-    );
+        configuration.setAllowedMethods(
+                java.util.List.of(
+                        "GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
 
-    configuration.setAllowedHeaders(
-        java.util.List.of("*")
-    );
+        configuration.setAllowedHeaders(
+                java.util.List.of("*"));
 
-    configuration.setAllowCredentials(true);
+        configuration.setAllowCredentials(true);
 
-    UrlBasedCorsConfigurationSource source =
-            new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
-    source.registerCorsConfiguration("/**", configuration);
+        source.registerCorsConfiguration("/**", configuration);
 
-    return source;
-}
+        return source;
+    }
 
 }
