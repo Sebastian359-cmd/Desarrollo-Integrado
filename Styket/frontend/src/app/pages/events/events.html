@@ -60,18 +60,80 @@
       <p class="parrafo">Este evento aún no tiene descripción.</p>
       }
     </section>
+
+    <section class="bloque matriz-entradas">
+      <span class="etiqueta">Entradas</span>
+      <h2 class="titulo-bloque">Selecciona tus entradas</h2>
+      <p class="matriz-ayuda">Elige la zona de tu preferencia y revisa el precio según la etapa de venta.</p>
+
+      @if (cargandoEntradas()) {
+      <p class="aviso-entradas">Cargando entradas...</p>
+      } @else if (filas().length === 0 || etapas().length === 0) {
+      <p class="aviso-entradas">Este evento aún no tiene entradas a la venta.</p>
+      } @else {
+      <ol class="etapas-linea">
+        @for (et of etapas(); track et.nombre) {
+        <li [class.vigente]="et.vigente">
+          <span class="etapa-punto"></span>
+          <strong>{{ et.nombre }}</strong>
+          <small>{{ rangoEtapa(et) }}</small>
+        </li>
+        }
+      </ol>
+
+      <div class="matriz-scroll">
+        <table class="matriz">
+          <thead>
+            <tr>
+              <th>Zona</th>
+              @for (et of etapas(); track et.nombre) {
+              <th [class.vigente]="et.vigente">{{ et.nombre }}</th>
+              }
+              <th class="col-cantidad">Cantidad</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filas(); track fila.id) {
+            <tr [class.fila-activa]="cantidadDe(tipoVigente(fila)) > 0">
+              <td class="celda-zona">
+                <strong>{{ fila.nombre }}</strong>
+                @if (fila.capacidad) { <small>{{ entero(fila.capacidad) }} entradas</small> }
+              </td>
+              @for (et of etapas(); track et.nombre) {
+              <td [class.vigente]="et.vigente" [class.cerrada]="!et.vigente">
+                @if (fila.celdas[et.nombre]; as celda) { S/ {{ celda.precio | number: '1.0-2' }} } @else { — }
+              </td>
+              }
+              <td class="col-cantidad">
+                @if (tipoVigente(fila); as tipo) {
+                <div class="contador contador-chico">
+                  <button type="button" (click)="cambiarCantidad(tipo, -1)" [disabled]="cantidadDe(tipo) === 0"
+                    [attr.aria-label]="'Quitar entrada ' + fila.nombre">−</button>
+                  <span>{{ cantidadDe(tipo) }}</span>
+                  <button type="button" (click)="cambiarCantidad(tipo, 1)" [disabled]="totalEntradas() >= maxEntradas"
+                    [attr.aria-label]="'Agregar entrada ' + fila.nombre">+</button>
+                </div>
+                } @else {
+                <small class="sin-venta">No disponible</small>
+                }
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="matriz-nota">Máximo {{ maxEntradas }} entradas por compra. Solo la etapa vigente está habilitada.</p>
+      }
+    </section>
   </div>
 
   <aside class="columna-compra">
     <div class="tarjeta-compra">
       <div class="compra-cabecera">
         <div>
+          <small class="desde">Tu compra</small>
           @if (precioDesde() != null) {
-          <small class="desde">Entradas desde</small>
-          <div class="precio"><span class="moneda">S/</span>{{ entero(precioDesde()) }}<span class="decimales">{{ decimales(precioDesde()) }}</span></div>
-          } @else {
-          <small class="desde">Entradas</small>
-          <div class="precio">Disponibles</div>
+          <div class="precio"><span class="moneda">S/</span>{{ entero(precioDesde()) }}<span class="decimales">{{ decimales(precioDesde()) }}</span> <small class="desde">desde</small></div>
           }
         </div>
         <div class="iconos-accion">
@@ -81,48 +143,39 @@
         </div>
       </div>
 
-      <p class="disponibilidad"><span class="punto-verde"></span> Aforo: {{ e.aforo }} personas</p>
-
-      @if (!usuarioActual()) {
-      <p class="aviso-entradas">Inicia sesión para poder realizar la compra.</p>
-      } @else if (cargandoEntradas()) {
-      <p class="aviso-entradas">Cargando entradas...</p>
-      } @else if (opciones().length === 0) {
-      <p class="aviso-entradas">Este evento aún no tiene entradas a la venta.</p>
-      } @else {
-      <div class="zonas">
-        @for (opcion of opciones(); track opcion.id) {
-        <button type="button" class="zona" [class.seleccionada]="opcion.id === opcionSeleccionada()?.id"
-          (click)="seleccionarOpcion(opcion)">
-          <span>
-            <strong>{{ opcion.zona?.nombre || opcion.nombre }}</strong>
-            <small>{{ opcion.etapa || opcion.nombre }}</small>
-          </span>
-          <span class="zona-precio">S/ {{ opcion.precio | number: "1.2-2" }}</span>
-        </button>
-        }
-      </div>
-      }
-
-      <div class="fila-cantidad">
-        <span>Cantidad</span>
-        <div class="contador">
-          <button (click)="cambiarCantidad(-1)" [disabled]="cantidad <= 1" aria-label="Quitar una entrada">−</button>
-          <span>{{ cantidad }}</span>
-          <button (click)="cambiarCantidad(1)" [disabled]="cantidad >= maxEntradas"
-            aria-label="Agregar una entrada">+</button>
+      <div class="mini-evento">
+        <div class="mini-img" [style.background-image]="'url(' + imagenDe(e) + ')'"></div>
+        <div>
+          <strong>{{ e.nombreEvento }}</strong>
+          <small>📅 {{ fechaCorta(e.fechaInicio) }}</small>
+          <small>📍 {{ e.lugar }}</small>
         </div>
       </div>
 
-      @if (total() != null) {
-      <div class="fila-total">
-        <span>Total</span>
-        <strong>S/ {{ total() | number: "1.2-2" }}</strong>
-      </div>
+      <p class="compra-subtitulo">Entradas seleccionadas:</p>
+      @if (lineas().length === 0) {
+      <p class="aviso-entradas">Aún no has elegido entradas. Usa el selector de la tabla.</p>
+      } @else {
+      <ul class="lista-seleccion">
+        @for (l of lineas(); track l.tipo.id) {
+        <li>
+          <span><strong>{{ l.tipo.zona?.nombre || l.tipo.nombre }}</strong> <small>{{ l.tipo.etapa }}</small></span>
+          <span class="sel-cant">× {{ l.cantidad }}</span>
+          <span class="sel-sub">S/ {{ l.subtotal | number: '1.2-2' }}</span>
+          <button type="button" class="sel-quitar" (click)="cambiarCantidad(l.tipo, -l.cantidad)"
+            aria-label="Quitar zona">×</button>
+        </li>
+        }
+      </ul>
       }
 
-      <button class="btn-comprar-grande" (click)="comprar()">
-        {{ usuarioActual() ? 'Comprar entradas →' : 'Inicia sesión para comprar →' }}
+      <div class="fila-total">
+        <span>Subtotal ({{ totalEntradas() }} entrada{{ totalEntradas() === 1 ? '' : 's' }})</span>
+        <strong>S/ {{ total() | number: "1.2-2" }}</strong>
+      </div>
+
+      <button class="btn-comprar-grande" (click)="comprar()" [disabled]="cargandoEntradas() || filas().length === 0">
+        {{ usuarioActual() ? 'Comprar ahora →' : 'Inicia sesión para comprar →' }}
       </button>
       <p class="nota-segura">Compra segura y confirmación inmediata</p>
 
@@ -178,8 +231,10 @@
     <div class="checkout-resumen">
       <div>
         <strong>{{ e.nombreEvento }}</strong>
-        <small>{{ opcionSeleccionada()?.zona?.nombre }} · {{ opcionSeleccionada()?.etapa }} · {{ cantidad }}
-          entrada{{ cantidad === 1 ? '' : 's' }}</small>
+        @for (l of lineas(); track l.tipo.id) {
+        <small>{{ l.tipo.zona?.nombre }} · {{ l.tipo.etapa }} · {{ l.cantidad }}
+          entrada{{ l.cantidad === 1 ? '' : 's' }} — S/ {{ l.subtotal | number: '1.2-2' }}</small>
+        }
       </div>
       <span class="checkout-total">S/ {{ total() | number: '1.2-2' }}</span>
     </div>
@@ -304,7 +359,7 @@
         <figure class="qr-entrada">
           <app-qr-code [valor]="entrada.codigoQr" />
           <figcaption>
-            <strong>Entrada {{ i + 1 }}</strong>
+            <strong>Entrada {{ i + 1 }} · {{ zonaDeEntrada(entrada) }}</strong>
             <span class="estado-disponible">Disponible</span>
           </figcaption>
         </figure>

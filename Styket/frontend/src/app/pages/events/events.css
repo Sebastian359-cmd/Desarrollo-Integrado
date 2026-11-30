@@ -996,3 +996,53 @@ a.tarjeta-rel {
     padding: 0.8rem;
   }
 }
+
+/* ---- Matriz de entradas por etapas ---- */
+.matriz-ayuda { color: #8a8782; font-size: 0.9rem; margin: 0 0 1.2rem; }
+.etapas-linea { list-style: none; display: flex; gap: 0; margin: 0 0 1.4rem; padding: 0; }
+.etapas-linea li { flex: 1; position: relative; display: flex; flex-direction: column; gap: 0.15rem; padding-top: 1.4rem; color: #8a8782; }
+.etapas-linea li::before { content: ''; position: absolute; top: 0.45rem; left: 0.5rem; right: -0.5rem; height: 2px; background: rgba(255, 255, 255, 0.12); }
+.etapas-linea li:last-child::before { display: none; }
+.etapa-punto { position: absolute; top: 0; left: 0; width: 14px; height: 14px; border-radius: 50%; background: #2a2a35; border: 2px solid rgba(255, 255, 255, 0.2); z-index: 1; }
+.etapas-linea li.vigente { color: #e8e6e0; }
+.etapas-linea li.vigente .etapa-punto { background: linear-gradient(135deg, #F030A0, #8040E0); border-color: #F030A0; }
+.etapas-linea small { font-size: 0.75rem; }
+.matriz-scroll { overflow-x: auto; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; }
+.matriz { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 520px; }
+.matriz th, .matriz td { padding: 0.9rem 1rem; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.matriz thead th { background: rgba(255, 255, 255, 0.04); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: #b9b6b0; }
+.matriz thead th:first-child, .celda-zona { text-align: left; }
+.matriz thead th.vigente { background: linear-gradient(135deg, #F030A0, #8040E0); color: #fff; }
+.matriz td.vigente { font-weight: 700; color: #fff; background: rgba(240, 48, 160, 0.07); }
+.matriz td.cerrada { color: #6f6c68; }
+.matriz tbody tr:last-child td { border-bottom: none; }
+.matriz tr.fila-activa td { background: rgba(240, 48, 160, 0.1); }
+.celda-zona strong { display: block; }
+.celda-zona small { color: #8a8782; font-size: 0.75rem; }
+.col-cantidad { width: 130px; }
+.contador-chico { justify-content: center; gap: 0.7rem; padding: 0.2rem 0.4rem; }
+.contador-chico span { min-width: 1.2ch; text-align: center; font-weight: 600; }
+.sin-venta { color: #6f6c68; }
+.matriz-nota { color: #6f6c68; font-size: 0.78rem; margin: 0.8rem 0 0; }
+
+/* ---- Panel "Tu compra" ---- */
+.mini-evento { display: flex; gap: 0.9rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.mini-img { width: 64px; height: 64px; flex: none; border-radius: 10px; background-size: cover; background-position: center; }
+.mini-evento strong { display: block; font-size: 0.95rem; margin-bottom: 0.2rem; }
+.mini-evento small { display: block; color: #8a8782; font-size: 0.78rem; }
+.compra-subtitulo { margin: 1rem 0 0.5rem; font-size: 0.85rem; color: #b9b6b0; }
+.lista-seleccion { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.lista-seleccion li { display: grid; grid-template-columns: 1fr auto auto auto; gap: 0.7rem; align-items: center; font-size: 0.88rem; padding: 0.55rem 0.7rem; border-radius: 10px; background: rgba(240, 48, 160, 0.08); border: 1px solid rgba(240, 48, 160, 0.25); }
+.lista-seleccion small { display: block; color: #8a8782; font-size: 0.72rem; }
+.sel-cant { color: #b9b6b0; }
+.sel-sub { font-weight: 700; }
+.sel-quitar { background: transparent; border: none; color: #8a8782; font-size: 1.1rem; cursor: pointer; line-height: 1; }
+.sel-quitar:hover { color: #F030A0; }
+.columna-compra .precio .desde { font-size: 0.75rem; margin-left: 0.3rem; }
+
+@media (max-width: 640px) {
+  .etapas-linea { flex-direction: column; gap: 0.8rem; }
+  .etapas-linea li { padding: 0 0 0 1.6rem; }
+  .etapas-linea li::before { display: none; }
+  .etapa-punto { top: 0.2rem; }
+}
