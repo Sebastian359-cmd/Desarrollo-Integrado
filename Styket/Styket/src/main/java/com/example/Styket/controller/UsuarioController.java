@@ -12,7 +12,10 @@ import com.example.Styket.service.usuarioService;
 
 @RestController
 @RequestMapping("/api/usuarios")
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = {
+    "http://localhost:4200",
+    "https://styket.vercel.app"
+})
 public class UsuarioController {
 
     private final usuarioService usuarioService;

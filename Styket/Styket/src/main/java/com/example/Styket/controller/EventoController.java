@@ -19,7 +19,10 @@ import com.example.Styket.service.EventoService;
 
 @RestController
 @RequestMapping("/api/eventos")
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = {
+    "http://localhost:4200",
+    "https://styket.vercel.app"
+})
 public class EventoController {
 
     private final EventoService eventoService;

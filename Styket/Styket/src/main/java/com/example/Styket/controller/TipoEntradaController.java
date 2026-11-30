@@ -12,7 +12,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/tipos-entrada")
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = {
+    "http://localhost:4200",
+    "https://styket.vercel.app"
+})
 public class TipoEntradaController {
 
     private final TipoEntradaService tipoEntradaService;

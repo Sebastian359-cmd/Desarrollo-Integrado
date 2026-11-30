@@ -135,6 +135,7 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(
             java.util.List.of("http://localhost:4200")
+            
         );
 
         configuration.setAllowedMethods(
