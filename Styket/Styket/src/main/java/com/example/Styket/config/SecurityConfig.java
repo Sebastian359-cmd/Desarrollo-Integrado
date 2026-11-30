@@ -129,30 +129,35 @@ public class SecurityConfig {
         return http.build();
     }
 
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
+@Bean
+public CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-            java.util.List.of("http://localhost:4200")
-            
-        );
+    configuration.setAllowedOrigins(
+        java.util.List.of(
+            "http://localhost:4200",
+            "https://styket.vercel.app"
+        )
+    );
 
-        configuration.setAllowedMethods(
-            java.util.List.of(
-                "GET", "POST", "PUT", "DELETE", "OPTIONS"
-            )
-        );
+    configuration.setAllowedMethods(
+        java.util.List.of(
+            "GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"
+        )
+    );
 
-        configuration.setAllowedHeaders(
-            java.util.List.of("Authorization", "Content-Type")
-        );
+    configuration.setAllowedHeaders(
+        java.util.List.of("*")
+    );
 
-        UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
+    configuration.setAllowCredentials(true);
 
-        source.registerCorsConfiguration("/**", configuration);
+    UrlBasedCorsConfigurationSource source =
+            new UrlBasedCorsConfigurationSource();
 
-        return source;
-    }
+    source.registerCorsConfiguration("/**", configuration);
+
+    return source;
+}
+
 }
