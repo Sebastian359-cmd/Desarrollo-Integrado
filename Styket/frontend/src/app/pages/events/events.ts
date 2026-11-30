@@ -2,7 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { catchError, forkJoin, of, switchMap } from 'rxjs';
+import { catchError, concatMap, forkJoin, from, of, switchMap, toArray } from 'rxjs';
 import { Evento } from '../../models/evento.model';
 import { Entrada, TipoEntradaCompra } from '../../models/compra.model';
 import { EventoService } from '../../services/evento.service';
@@ -24,6 +24,26 @@ interface DatosPago {
 }
 
 type ErroresPago = Partial<Record<keyof DatosPago, string>>;
+
+interface Etapa {
+  nombre: string;
+  fechaInicio?: string;
+  fechaFin?: string;
+  vigente: boolean;
+}
+
+interface FilaZona {
+  id: number;
+  nombre: string;
+  capacidad?: number;
+  celdas: Record<string, TipoEntradaCompra | null>;
+}
+
+interface LineaCompra {
+  tipo: TipoEntradaCompra;
+  cantidad: number;
+  subtotal: number;
+}
 
 interface ResumenCompra {
   referencia: string;
@@ -67,7 +87,6 @@ export class Events implements OnInit {
   error = signal<string | null>(null);
 
   // Estado de la interfaz
-  cantidad = 1;
   favorito = false;
   mensaje = '';
 
@@ -76,8 +95,9 @@ export class Events implements OnInit {
   usuarioActual = signal<{ id: number; nombre: string; correo?: string } | null>(
     JSON.parse(localStorage.getItem('usuario') || 'null')
   );
-  opciones = signal<TipoEntradaCompra[]>([]);
-  opcionSeleccionada = signal<TipoEntradaCompra | null>(null);
+  etapas = signal<Etapa[]>([]);
+  filas = signal<FilaZona[]>([]);
+  cantidades = signal<Record<number, number>>({});
   cargandoEntradas = signal(false);
   pasoCheckout = signal<'pago' | 'exito' | null>(null);
   metodoPago = signal<MetodoPago>('TARJETA');
@@ -114,7 +134,6 @@ export class Events implements OnInit {
     this.cargando.set(true);
     this.error.set(null);
     this.mensaje = '';
-    this.cantidad = 1;
 
     this.eventoService.obtenerPorId(id).subscribe({
       next: (e) => {
@@ -198,59 +217,104 @@ export class Events implements OnInit {
 
   // --- Compra simulada (usa los endpoints de compras, pagos y entradas) ---
 
-  /** Entradas a la venta: una por zona, la de la etapa vigente. */
+  /** Matriz zona × etapa: se carga una vez por evento (los precios son públicos). */
   private cargarEntradas(eventoId: number): void {
-    this.opciones.set([]);
-    this.opcionSeleccionada.set(null);
-    if (!this.usuarioActual()) {
-      this.cargandoEntradas.set(false);
-      return;
-    }
-
+    this.etapas.set([]);
+    this.filas.set([]);
+    this.cantidades.set({});
     this.cargandoEntradas.set(true);
+
     this.zonaService
       .listarPorEvento(eventoId)
       .pipe(
         switchMap((zonas) =>
           zonas.length === 0
-            ? of([] as TipoEntradaCompra[][])
-            : forkJoin(zonas.map((z) => this.compraService.tiposPorZona(z.id!).pipe(catchError(() => of([])))))
+            ? of([] as { zona: (typeof zonas)[number]; tipos: TipoEntradaCompra[] }[])
+            : forkJoin(
+                zonas.map((z) =>
+                  this.compraService.tiposPorZona(z.id!).pipe(
+                    catchError(() => of([] as TipoEntradaCompra[])),
+                    switchMap((tipos) => of({ zona: z, tipos }))
+                  )
+                )
+              )
         )
       )
       .subscribe({
-        next: (tiposPorZona) => {
-          const opciones = tiposPorZona
-            .map((tipos) => this.tipoVigente(tipos))
-            .filter((t): t is TipoEntradaCompra => t !== null)
-            .sort((a, b) => Number(a.precio) - Number(b.precio));
-          this.opciones.set(opciones);
-          this.opcionSeleccionada.set(opciones[0] ?? null);
+        next: (datos) => {
+          this.armarMatriz(datos.map((d) => ({ id: d.zona.id!, nombre: d.zona.nombre, capacidad: d.zona.capacidad, tipos: d.tipos })));
           this.cargandoEntradas.set(false);
         },
         error: () => {
-          this.opciones.set([]);
+          this.etapas.set([]);
+          this.filas.set([]);
           this.cargandoEntradas.set(false);
         },
       });
   }
 
-  private tipoVigente(tipos: TipoEntradaCompra[]): TipoEntradaCompra | null {
+  private nombreEtapa(t: TipoEntradaCompra): string {
+    return (t.etapa || t.nombre || 'General').trim();
+  }
+
+  private armarMatriz(zonas: { id: number; nombre: string; capacidad?: number; tipos: TipoEntradaCompra[] }[]): void {
     const hoy = new Date().toISOString().slice(0, 10);
-    const activos = tipos.filter((t) => (t.estado ?? 'ACTIVO').toUpperCase() === 'ACTIVO' && t.precio != null);
-    const vigente = activos.find(
-      (t) => (!t.fechaInicio || t.fechaInicio.slice(0, 10) <= hoy) && (!t.fechaFin || t.fechaFin.slice(0, 10) >= hoy)
-    );
-    if (vigente) return vigente;
-    // Si ninguna etapa está en fecha, se ofrece la próxima en iniciar.
-    const proximas = activos
-      .filter((t) => !t.fechaFin || t.fechaFin.slice(0, 10) >= hoy)
-      .sort((a, b) => (a.fechaInicio ?? '').localeCompare(b.fechaInicio ?? ''));
-    return proximas[0] ?? null;
+    const activos = (t: TipoEntradaCompra) => (t.estado ?? 'ACTIVO').toUpperCase() === 'ACTIVO' && t.precio != null;
+
+    // Columnas: etapas únicas ordenadas por fecha de inicio
+    const mapa = new Map<string, Etapa>();
+    for (const z of zonas) {
+      for (const t of z.tipos.filter(activos)) {
+        const nombre = this.nombreEtapa(t);
+        const previa = mapa.get(nombre);
+        const ini = t.fechaInicio?.slice(0, 10);
+        const fin = t.fechaFin?.slice(0, 10);
+        if (!previa) {
+          mapa.set(nombre, { nombre, fechaInicio: ini, fechaFin: fin, vigente: false });
+        } else {
+          if (ini && (!previa.fechaInicio || ini < previa.fechaInicio)) previa.fechaInicio = ini;
+          if (fin && (!previa.fechaFin || fin > previa.fechaFin)) previa.fechaFin = fin;
+        }
+      }
+    }
+    const etapas = [...mapa.values()].sort((a, b) => (a.fechaInicio ?? '').localeCompare(b.fechaInicio ?? ''));
+
+    // Etapa vigente: la que contiene la fecha de hoy; si ninguna, la próxima en iniciar
+    const enFecha = etapas.find((e) => (!e.fechaInicio || e.fechaInicio <= hoy) && (!e.fechaFin || e.fechaFin >= hoy));
+    const proxima = etapas.find((e) => !e.fechaFin || e.fechaFin >= hoy);
+    const vigente = enFecha ?? proxima;
+    if (vigente) vigente.vigente = true;
+
+    const filas: FilaZona[] = zonas.map((z) => {
+      const celdas: Record<string, TipoEntradaCompra | null> = {};
+      for (const e of etapas) {
+        celdas[e.nombre] = z.tipos.filter(activos).find((t) => this.nombreEtapa(t) === e.nombre) ?? null;
+      }
+      return { id: z.id, nombre: z.nombre, capacidad: z.capacidad, celdas };
+    });
+
+    this.etapas.set(etapas);
+    this.filas.set(filas);
+  }
+
+  /** Tipo de entrada que se puede comprar hoy en una zona (etapa vigente). */
+  tipoVigente(fila: FilaZona): TipoEntradaCompra | null {
+    const e = this.etapas().find((x) => x.vigente);
+    return e ? fila.celdas[e.nombre] : null;
+  }
+
+  rangoEtapa(e: Etapa): string {
+    if (!e.fechaInicio) return '';
+    const ini = this.fechaCorta(e.fechaInicio);
+    return e.fechaFin ? `${ini} – ${this.fechaCorta(e.fechaFin)}` : `Desde ${ini}`;
   }
 
   precioDesde(): number | null {
-    const lista = this.opciones();
-    return lista.length ? Math.min(...lista.map((o) => Number(o.precio))) : null;
+    const precios = this.filas()
+      .map((f) => this.tipoVigente(f))
+      .filter((t): t is TipoEntradaCompra => t !== null)
+      .map((t) => Number(t.precio));
+    return precios.length ? Math.min(...precios) : null;
   }
 
   entero(valor: number | null): string {
@@ -261,20 +325,43 @@ export class Events implements OnInit {
     return '.' + (valor ?? 0).toFixed(2).split('.')[1];
   }
 
-  seleccionarOpcion(opcion: TipoEntradaCompra): void {
-    this.opcionSeleccionada.set(opcion);
+  // --- Selección múltiple de entradas ---
+
+  cantidadDe(tipo: TipoEntradaCompra | null): number {
+    return tipo ? this.cantidades()[tipo.id] ?? 0 : 0;
   }
 
-  total(): number | null {
-    const opcion = this.opcionSeleccionada();
-    return opcion ? Number(opcion.precio) * this.cantidad : null;
+  totalEntradas(): number {
+    return Object.values(this.cantidades()).reduce((a, b) => a + b, 0);
   }
 
-  cambiarCantidad(delta: number): void {
-    const nueva = this.cantidad + delta;
-    if (nueva >= 1 && nueva <= this.maxEntradas) {
-      this.cantidad = nueva;
+  cambiarCantidad(tipo: TipoEntradaCompra | null, delta: number): void {
+    if (!tipo) return;
+    const actual = this.cantidadDe(tipo);
+    const nueva = actual + delta;
+    if (nueva < 0 || (delta > 0 && this.totalEntradas() >= this.maxEntradas)) return;
+    const copia = { ...this.cantidades() };
+    if (nueva === 0) delete copia[tipo.id];
+    else copia[tipo.id] = nueva;
+    this.cantidades.set(copia);
+    this.mensaje = '';
+  }
+
+  /** Líneas del carrito: una por zona seleccionada (etapa vigente). */
+  lineas(): LineaCompra[] {
+    const cant = this.cantidades();
+    const out: LineaCompra[] = [];
+    for (const f of this.filas()) {
+      const tipo = this.tipoVigente(f);
+      if (tipo && cant[tipo.id]) {
+        out.push({ tipo, cantidad: cant[tipo.id], subtotal: Number(tipo.precio) * cant[tipo.id] });
+      }
     }
+    return out;
+  }
+
+  total(): number {
+    return this.lineas().reduce((acc, l) => acc + l.subtotal, 0);
   }
 
   comprar(): void {
@@ -282,8 +369,8 @@ export class Events implements OnInit {
       this.router.navigate(['/login']);
       return;
     }
-    if (!this.opcionSeleccionada()) {
-      this.mensaje = 'Este evento aún no tiene entradas a la venta.';
+    if (this.lineas().length === 0) {
+      this.mensaje = 'Selecciona al menos una entrada para continuar.';
       return;
     }
     this.mensaje = '';
@@ -346,54 +433,62 @@ export class Events implements OnInit {
 
   confirmarPago(e: Evento): void {
     const usuario = this.usuarioActual();
-    const opcion = this.opcionSeleccionada();
-    if (!usuario || !opcion || !this.validarPago()) return;
+    const lineas = this.lineas();
+    if (!usuario || lineas.length === 0 || !this.validarPago()) return;
 
     this.procesando.set(true);
     this.errorCheckout.set(null);
     const metodo = this.metodoPago();
     let compraId: number | null = null;
-    let detalleId: number | null = null;
+    const detalleIds: number[] = [];
+    let confirmado = false;
 
-    // 1) compra → 2) detalle → 3) pago → 4) confirmar (emite entradas) → 5) leer entradas
+    // 1) compra → 2) un detalle por zona → 3) pago por el total → 4) confirmar (emite entradas) → 5) leer entradas
     this.compraService
       .crearCompra(usuario.id)
       .pipe(
         switchMap((compra) => {
           compraId = compra.id;
-          return this.compraService.agregarDetalle(compra.id, opcion.id, this.cantidad);
+          return from(lineas).pipe(
+            concatMap((l) =>
+              this.compraService.agregarDetalle(compra.id, l.tipo.id, l.cantidad).pipe(
+                switchMap((d) => {
+                  detalleIds.push(d.id);
+                  return of(d);
+                })
+              )
+            ),
+            toArray()
+          );
         }),
-        switchMap((detalle) => {
-          detalleId = detalle.id;
-          return this.compraService.registrarPago(compraId!, Number(detalle.subtotal), metodo);
+        switchMap((detalles) => {
+          const monto = detalles.reduce((acc, d) => acc + Number(d.subtotal), 0);
+          return this.compraService.registrarPago(compraId!, monto, metodo);
         }),
         switchMap((pago) => this.compraService.confirmarPago(pago.id)),
-        switchMap((pago) =>
-          this.compraService.entradasDeDetalle(detalleId!).pipe(
-            switchMap((entradas) => {
-              this.compraFinal.set({
-                referencia: pago.compra?.referencia ?? '',
-                total: Number(pago.monto),
-                metodo,
-                evento: e.nombreEvento,
-                zona: opcion.zona?.nombre ?? opcion.nombre,
-              });
-              return of(entradas);
-            })
-          )
-        )
+        switchMap((pago) => {
+          confirmado = true;
+          this.compraFinal.set({
+            referencia: pago.compra?.referencia ?? '',
+            total: Number(pago.monto),
+            metodo,
+            evento: e.nombreEvento,
+            zona: lineas.map((l) => `${l.tipo.zona?.nombre ?? l.tipo.nombre} ×${l.cantidad}`).join(', '),
+          });
+          return forkJoin(detalleIds.map((id) => this.compraService.entradasDeDetalle(id)));
+        })
       )
       .subscribe({
-        next: (entradas) => {
-          this.entradasEmitidas.set(entradas);
+        next: (grupos) => {
+          this.entradasEmitidas.set(grupos.flat());
+          this.cantidades.set({});
           this.procesando.set(false);
           this.pasoCheckout.set('exito');
-          this.cargarEntradas(e.id!);
         },
         error: (err) => {
           // Si la compra quedó a medias (sin pago confirmado), se deshace para no dejar registros huérfanos.
-          if (compraId != null && this.compraFinal() === null) {
-            this.deshacerCompra(compraId, detalleId);
+          if (compraId != null && !confirmado) {
+            this.deshacerCompra(compraId, detalleIds);
           }
           const detalle = typeof err?.error === 'string' && err.error.length < 200 ? err.error : null;
           this.errorCheckout.set(detalle ?? 'No se pudo completar la compra. Intenta nuevamente.');
@@ -402,13 +497,20 @@ export class Events implements OnInit {
       });
   }
 
-  private deshacerCompra(compraId: number, detalleId: number | null): void {
+  private deshacerCompra(compraId: number, detalleIds: number[]): void {
     const borrarCompra = () => this.compraService.eliminarCompra(compraId).subscribe({ error: () => {} });
-    if (detalleId == null) {
+    if (detalleIds.length === 0) {
       borrarCompra();
       return;
     }
-    this.compraService.eliminarDetalle(detalleId).subscribe({ next: borrarCompra, error: () => {} });
+    forkJoin(detalleIds.map((id) => this.compraService.eliminarDetalle(id).pipe(catchError(() => of(null))))).subscribe({
+      next: borrarCompra,
+      error: () => {},
+    });
+  }
+
+  zonaDeEntrada(entrada: Entrada): string {
+    return entrada.detalleCompra?.tipoEntrada?.zona?.nombre ?? 'Entrada';
   }
 
   irAMisCompras(): void {
