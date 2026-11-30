@@ -1,0 +1,19 @@
+
+services:
+  backend:
+    image: styket-backend:1.0
+    container_name: styket-backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./Styket/.env
+    restart: unless-stopped
+
+  frontend:
+    image: styket-frontend:1.0
+    container_name: styket-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
